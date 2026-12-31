@@ -198,6 +198,10 @@ def publish(data):
     images = data['images']
     cover = guides(data)
     html = Path('dist/index.html').read_text()
+    # Verification clients require literal elements even where HTML allows omission.
+    html = html.replace('<meta charset=', '<head><meta charset=', 1)
+    html = html.replace('</style>', '</style></head><body>', 1)
+    html = html.replace('</script></html>', '</script></body></html>', 1)
     meta = metadata('',BRAND,SUMMARY,cover,'WebSite')
     intro = f'<h1>{BRAND}</h1><p>{SUMMARY}</p><a href="guide/">تصفّح الدروس والشاخصات بالصور</a>'
     # JS replaces the initial panel. A normal anchor remains available on every route.

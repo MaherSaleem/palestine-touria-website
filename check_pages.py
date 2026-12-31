@@ -17,7 +17,9 @@ for bad in ('../', '/other/', 'https://other/', '%2e%2e/'):
     except ValueError:
         continue
     raise AssertionError(bad)
-home = (OUT/'index.html').read_text().split('<style>',1)[0]
+raw = (OUT/'index.html').read_text()
+assert raw.index('<head>') < raw.index('</head>') < raw.index('<body>') < raw.index('</body>')
+home = raw.split('<head>',1)[1].split('</head>',1)[0]
 for name, value in VERIFICATION.items():
     assert home.count(f'<meta name="{name}" content="{value}">') == 1
 
