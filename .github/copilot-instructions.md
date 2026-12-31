@@ -1,0 +1,1 @@
+Read [AGENTS.md](../AGENTS.md) and [the current handoff](../docs/HANDOFF.md) before editing. Preserve Palestinian Arabic RTL, stable question IDs and the ps-theory-v2 data model. Change sources, rebuild with python project.py test and check the relevant routes in docs/QA.md.

@@ -1,0 +1,78 @@
+exec(open('test.py').read().split(" snap('first')")[0].replace("with sync_playwright() as pw:","pw=sync_playwright().start()\nif True:"))
+e('practice()')
+assert not p.locator('#instant').is_checked()
+snap('examSetup')
+p.locator('#instant').check()
+assert not p.locator('#timeBox').is_visible()
+p.locator('#launch').click()
+assert e('run.guided && !run.end')
+numbers=p.locator('.numbers button')
+assert numbers.count()==30
+assert p.locator('.numbers .here[aria-current="step"]').inner_text()=='1'
+assert not p.locator('.numbers svg').count()
+assert numbers.nth(1).evaluate("el=>getComputedStyle(el).backgroundColor")=='rgb(255, 255, 255)'
+p.locator('.option[onclick="selectAnswer(2)"]').click()
+assert 'إجابتك غير صحيحة' in p.locator('#pickFeedback .missed').filter(has_text='إجابتك غير صحيحة').inner_text()
+assert p.locator('#pickFeedback .solution').inner_text().startswith('الجواب الصحيح')
+assert e('st.wrong.length===1&&st.wrong[0]===run.items[0].id')
+assert e("document.querySelector('.strip').getBoundingClientRect().bottom<=innerHeight+1")
+p.reload()
+assert p.locator('.option:disabled').count()==4
+assert p.locator('.numbers .numberWrong.here svg').count()==1
+assert 'خاطئة' in numbers.first.get_attribute('aria-label')
+e('selectAnswer(0)')
+assert e("run.pos===0&&run.checked[0]")
+assert e("run.ans[0]===2 && document.querySelector('.yes')!==null")
+assert e('document.documentElement.scrollWidth')==390
+snap('classicM')
+p.locator('.strip .primary').click()
+p.locator('.option[onclick="selectAnswer(0)"]').click()
+assert p.locator('#pickFeedback').inner_text().startswith('صح!')
+assert p.locator('.numbers .numberRight.here svg').count()==1
+assert 'صحيحة' in numbers.nth(1).get_attribute('aria-label')
+assert p.locator('.numbers .numberWrong').inner_text()=='1'
+numbers.first.click()
+assert p.locator('.numbers .numberWrong.here').count()==1
+assert p.locator('#pickFeedback .missed').filter(has_text='إجابتك غير صحيحة').count()==1
+assert e("run.pos===0 && run.ans[0]===2 && run.ans[1]===0")
+e('for(let i=2;i<30;i++){page(i);selectAnswer(0)};finish()')
+assert e("st.lastResult.n===29")
+p.get_by_role('button',name='شوف التصحيح',exact=False).click()
+assert p.locator('#corrections').evaluate('el=>0<=el.getBoundingClientRect().top<innerHeight')
+assert p.locator('#corrections + .card h3').inner_text()=='السؤال 1 من 30'
+p.reload()
+assert not e('st.history.length')
+e('home()')
+assert e('st.wrong.length===1')
+p.locator('[onclick="mistakes()"]').click()
+assert e('run.items.length===1')
+assert p.locator('nav .on').inner_text()=='المراجعة'
+p.locator('.option[onclick="selectAnswer(0)"]').click()
+assert p.locator('#pickFeedback').inner_text().startswith('صح!')
+p.locator('.shortNav .primary').click()
+assert e('!st.wrong.length && !st.history.length')
+# An error corrected via review must not reappear when the original exercise ends.
+e('exam(false,true);selectAnswer(1);reviewHub()')
+assert '1' in p.locator('[onclick="mistakes()"]').inner_text()
+p.locator('[onclick="mistakes()"]').click()
+e('selectAnswer(0);finish();resume()')
+assert e('!st.wrong.length && run.guided && run.ans[0]===1')
+e('run.ans.fill(0,1);finish()')
+assert e('!st.wrong.length && !st.history.length')
+p.set_viewport_size({'width':1140,'height':825})
+e('practice()')
+p.locator('#limit').select_option("40")
+p.locator('#launch').click()
+e('selectAnswer(1)')
+assert not p.locator('#pickFeedback').count()
+assert not p.locator('.numbers svg, .numbers .numberRight, .numbers .numberWrong').count()
+assert 'خاطئة' not in numbers.first.get_attribute('aria-label')
+numbers.nth(1).click()
+assert p.locator('.numbers .answered').inner_text()=='1'
+numbers.first.click()
+assert e('!run.guided && run.ans[0]===1')
+snap('classicD')
+assert e('run.end-Date.now()>2300000')
+e('run.auto=true;selectAnswer(0)')
+assert e('run.pos===1')
+print(e('groups.length'),e('gloss.flatMap(x=>x[1]).length'),e('all.length'),e('Object.keys(focusCounts).length'))

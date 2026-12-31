@@ -1,0 +1,14 @@
+/Theory.html
+/Theory.pdf
+assets/20.jpg
+assets/21.jpg
+assets/22.jpg
+
+__pycache__/
+.qa/
+.100x/
+.venv/
+.env
+.env.*
+*.pyc
+.DS_Store
