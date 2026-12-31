@@ -48,6 +48,8 @@ with sync_playwright() as pw:
         tab.on('pageerror',lambda e:errors.append(str(e)))
         count=0
         links={}
+        anchors={}
+        targets=set()
         descriptions=set()
         titles=set()
         for url in sorted(set(urls)):
@@ -55,6 +57,8 @@ with sync_playwright() as pw:
             tab.goto(url)
             tab.evaluate('document.fonts.ready')
             links[url]=tab.evaluate("Array.from(document.links, a=>a.href.split('#')[0])")
+            anchors[url]=set(tab.locator('article[id]').evaluate_all('nodes=>nodes.map(n=>n.id)'))
+            targets.update(tab.evaluate('Array.from(document.links, a=>a.href).filter(s=>s.includes("#idea-"))'))
             desc=tab.locator('meta[name=description]').get_attribute('content')
             assert desc and desc not in descriptions, url
             descriptions.add(desc)
@@ -99,6 +103,11 @@ with sync_playwright() as pw:
             count+=tab.locator('.motion').count()
             if url.endswith(('/practice/','/lessons/26/','/guide/','/lessons/1/','/lessons/24/','/lessons/2/')):
                 tab.screenshot(path=f'.qa/reader-{url.split("/")[-2]}-{width}.png')
+        for target in targets:
+            page_url, anchor=target.split('#')
+            assert anchor in anchors[page_url], target
+        for path in ('lessons/2/', 'lessons/6/', 'lessons/8/', 'lessons/13/', 'signs/priority/'):
+            assert BASE+'lessons/11/' in links[BASE+path], path
         reachable={BASE}
         while True:
             more={link for page in reachable for link in links.get(page,[]) if link.startswith(BASE)}
