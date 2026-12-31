@@ -30,8 +30,12 @@ The v26 fixture enables `progress_update_test.py`. The v18 fixture exercises the
 - Save and remove both a question and a lesson idea. Check the review lists after reload. Try a numbered model and a random exam. Verify immediate feedback only in the appropriate mode, exit warning, early submission and timeout. Check that skipped questions stay separate.
 - Open the book from the served site. Try the first and last index links and a return link. Check Arabic shaping and diagrams on changed pages. For mobile-specific changes, add real device testing when available.
 
-## Release
+## Release on GitHub Pages
 
-Run the full checks on the final build. Inspect the source diff, tracked files and both files in `dist/`. Keep test artifacts and private reference copies out of git. GitHub stores source and release files. GitHub pushes do not deploy the live site.
+Every push to `main` starts [Publish driving course](../.github/workflows/pages.yml). The workflow installs Python and Chromium, rebuilds HTML and PDF from source, runs the three smoke tests, then uploads only the newly built `index.html` and `Theory.pdf`. A failing build stops deployment. The deploy job needs Pages write and OIDC permissions. The build job only has read access to the repository.
 
-When publishing is requested, deploy the two files from the same build to the existing static host, keeping `index.html` and `Theory.pdf` together at its root. Preserve the origin so that learners keep their local data. Verify both responses against the release files. Retain the previous release for rollback and check storage compatibility before reverting.
+- Keep Settings → Pages → Build and deployment → Source set to **GitHub Actions**. Use the [workflow runs](https://github.com/MaherSaleem/palestine-touria-website/actions/workflows/pages.yml) to check a commit or manually redeploy `main`.
+- Before shipping, run the full checks locally, review the diff and keep the downloadable files in `dist/` current. Keep personal fixtures, credentials and logs out of git.
+- After deployment, verify the published URL with the repository subpath, a lesson deep link and the adjacent `Theory.pdf`. Use relative asset URLs. A rebuild can change PDF metadata.
+- Preserve the existing storage key. GitHub Pages and the previous hosting domain have separate browser storage. Publishing here leaves the previous site untouched.
+- To roll back, revert the faulty change on `main` after checking storage compatibility. The revert triggers the same checks and deployment.

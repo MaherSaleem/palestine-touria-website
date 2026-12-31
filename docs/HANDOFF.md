@@ -1,6 +1,6 @@
 # Maintainer handoff
 
-Start with [AGENTS.md](../AGENTS.md), then the [file map](ARCHITECTURE.md), [content policy](CONTENT.md) and [QA checklist](QA.md). The [live course](https://theory-palestine.flair-3052.chatgpt.site/) is an independent study aid. The public repository starts from a complete working snapshot. Its commit history begins here.
+Start with [AGENTS.md](../AGENTS.md), then the [file map](ARCHITECTURE.md), [content policy](CONTENT.md) and [QA checklist](QA.md). The [live course](https://mahersaleem.github.io/palestine-touria-website/) is an independent study aid. The public repository starts from a complete working snapshot. Its commit history begins here.
 
 ## Product decisions
 

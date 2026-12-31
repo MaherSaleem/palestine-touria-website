@@ -8,7 +8,7 @@ This is a Palestinian Arabic RTL driving course for beginners. Preserve the lear
 2. Locate the screen with [the route and file map](docs/ARCHITECTURE.md). Read [the content guide](docs/CONTENT.md) for Arabic wording, traffic rules, questions and artwork.
 3. Edit source files. The build generates `Theory.html`, `Theory.pdf` and both files in `dist/`. Changes made only to generated files disappear on rebuild.
 4. Run `python project.py test` for a smoke pass. Follow [QA](docs/QA.md) for the relevant interactions, mobile checks, migration tests and full suite. Keep both tracked release files current when shipping.
-5. Review `git diff --stat` and the source diff. Report what changed, tests actually run and any uncertainties. Keep deployment separate from code review.
+5. Review `git diff --stat` and the source diff. Report what changed, tests actually run and any uncertainties. Pushing to `main` triggers deployment to GitHub Pages. Use a separate branch for review.
 
 ## Contracts to preserve
 
