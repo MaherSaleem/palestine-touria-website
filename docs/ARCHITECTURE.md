@@ -43,3 +43,20 @@ Keep `done`, `wrong`, `review`, `places`, `trials`, `bookmarks`, `ideaKeys`, `re
 ## Drawings
 
 Trace an example from `readingSample()` to `cardArt()`, `lessonScene()` and the per-ID function. The shared player handles play, pause, seek, reset and reduced motion. Compare the start transform with each segment and inspect intermediate positions. The neutral question view can deliberately omit a hint. Check where the same art appears in review, enlarged dialogs and print. Some comparisons have their own compact drawing.
+
+## Search and public reader
+
+The portable release in `dist/` works independently. To reproduce GitHub Pages, run these commands in the repository root after installing the development dependencies.
+
+```sh
+python project.py build
+python discover.py
+python check_pages.py
+python -m http.server 8081 --bind 127.0.0.1 --directory _site
+```
+
+- `discover.py` creates the publishable `_site/` directory, including a home page with a permanent link to `guide/`. It uses the public repository subpath in canonical URLs, social metadata, JSON-LD and `sitemap.xml`. Keep `BASE` aligned with the deployed origin and prefix. The project has no control over the account-wide root robots file.
+- `discover/extract.js` reads the course in an empty browser profile. Edit explanations in the main course. Keep concise SVG descriptions there and use the overrides only for artwork needing additional context. Never export saved state or test answers.
+- `discover/render.js` produces standalone PNG stills from the same illustrations. Each lesson has regular HTML text, image captions, animation steps and links into the interactive app. The reader reuses the playback functions from `driving.js` and the shared `player.css`. Keep these functions together. A new player dependency needs to be available in both builds.
+- Check Arabic wording, thumbnails and motion on mobile. Verify the number of images, lessons and controls in the tests when deliberately changing coverage. CI starts from a clean checkout. Publish only the generated directory.
+- The sitemap can be submitted via a verified Search Console URL-prefix property. Publishing crawlable content does not guarantee discovery, ranking or citation.

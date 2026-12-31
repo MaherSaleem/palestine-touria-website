@@ -43,7 +43,7 @@ function drivePanel(id){
  if(!steps.length)return sample
  return sample+`<div class="motion">
   <div class="driveTools">
-   <button class="drivePlay" onclick="drive(this,'play')">▶ شغّل الحركة</button>
+   <button class="drivePlay" aria-label="شغّل الحركة" title="شغّل الحركة" onclick="drive(this,'play')"></button>
    ${steps.length>1?`<button class="soft" onclick="drive(this,'step')">خطوة خطوة</button>`:''}
    <button class="soft restart" onclick="drive(this,'reset')" title="الرسم الأصلي" aria-label="ارجع للرسم الأصلي">↺</button>
   </div>
@@ -101,7 +101,12 @@ function buildPlayer(card){
   const message=pos?(steps.length>1?(current+1)+' من '+steps.length+' — ':'')+steps[current].text:''
   if(status.textContent!==message)status.textContent=message
   range.value=Math.round(1000*pos/total)
-  button.textContent=playing===player?'Ⅱ إيقاف مؤقّت':pos===total?'▶ أعد الحركة':pos?'▶ كمّل الحركة':'▶ شغّل الحركة'
+  const state=playing===player?'pause':pos===total?'replay':pos?'resume':'play'
+  if(button.dataset.state!==state){
+   button.dataset.state=state
+   button.title={pause:'إيقاف مؤقّت',replay:'أعد الحركة',resume:'كمّل الحركة',play:'شغّل الحركة'}[state]
+   button.setAttribute('aria-label',button.title)
+  }
  }
  return player
 }
@@ -115,10 +120,12 @@ function drive(el,action){
  let card=el.closest('.sample')||el.closest('.concept')
  if(!players.has(card))players.set(card,buildPlayer(card))
  let p=players.get(card),pause=playing===p&&action==='play'
+ // Pausing refreshes the slider. Capture the requested position first.
+ const destination=action==='seek'?p.total*Number(el.value)/1000:0
  haltDrive(playing!==p)
  if(pause)return
  if(action==='reset')return p.seek(0)
- if(action==='seek')return p.seek(p.total*Number(el.value)/1000)
+ if(action==='seek')return p.seek(destination)
  if(p.pos>=p.total)p.seek(0)
  let part=p.segments.find(s=>p.pos<s.end-1)||p.segments.at(-1)
  if(action!=='preview'&&!card.closest('dialog')){

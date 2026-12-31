@@ -1,0 +1,19 @@
+/* A consistent target in the lesson, the enlarged dialog and the public reader. */
+.motion .driveTools{
+ display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap
+}
+.motion .driveTools button.drivePlay{
+ display:grid;place-items:center;width:52px;height:52px;min-width:52px;flex:none;
+ padding:0;border:0;border-radius:50%;background:#05614f;color:white;text-decoration:none
+}
+.drivePlay::before{
+ content:"";width:18px;height:20px;background:currentColor;
+ clip-path:polygon(9% 0,100% 50%,9% 100%);transform:translateX(1px)
+}
+.drivePlay[data-state="pause"]::before{
+ clip-path:polygon(0 0,36% 0,36% 100%,64% 100%,64% 0,100% 0,100% 100%,0 100%);transform:none
+}
+.drivePlay[data-state="replay"]::before{
+ content:"↻";clip-path:none;background:none;width:auto;height:auto;font:28px/1 Arial,sans-serif;transform:none
+}
+.motion .driveTools .restart{min-width:44px;min-height:44px}

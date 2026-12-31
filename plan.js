@@ -124,6 +124,9 @@ function home(){
  let n=units.slice(a,b).filter((_,j)=>completed(a+j)).length
  return `<details id="phase${i}" class="phase" open><summary><span>الفصل ${num(i+1)} — ${t}</span><small>${n===b-a?(units.slice(a,b).some((_,j)=>needsWork(a+j))?'بدّه مراجعة':'✓ اكتمل الفصل'):num(n)+' من '+num(b-a)}</small></summary>${map(units.slice(a,b),(_,j)=>unit(a+j,current))}</details>`
  })}
+ </div>
+ <h2 class="planFinish" id="finishTitle">المراجعة والامتحان</h2>
+ <div class="plan" role="group" aria-labelledby="finishTitle">
  <button id="lastReview" class="unitLine" onclick="revisionIndex()"><span class="num">${pendingRevision()<0?'✓':'↻'}</span><span>قبل الامتحان<small>مراجعة الشاخصات والأرقام والتفاصيل — ${st.revised.length} من ${finalSteps.length}</small></span>←</button>
  <button class="unitLine" onclick="practice()"><span class="num">★</span><span>الامتحان التجريبي<small>30 سؤال من مواضيع مختلفة</small></span>←</button></div>${readinessLine()}`)
 }

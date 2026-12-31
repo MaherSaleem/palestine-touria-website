@@ -89,18 +89,16 @@ function savedIdeas(){
 }
 function ideaButton(key,onShelf){
  const active=st.ideaKeys?.includes(key)||false
- const text=onShelf?'إزالة':active?'محفوظة':'احفظ الفكرة'
- return `<button type="button" class="saveIdea" data-idea="${key}" aria-pressed="${active}" onclick="toggleIdea(this)">${bookmarkIcon}<span>${text}</span></button>`
+ const text=onShelf?'<span>إزالة</span>':''
+ return `<button type="button" class="saveIdea" data-idea="${key}" aria-pressed="${active}" onclick="toggleIdea(this)">${bookmarkIcon}${text}</button>`
 }
 function syncIdeaButtons(){
  for(const b of document.querySelectorAll('.saveIdea')){
   const key=b.dataset.idea,active=st.ideaKeys?.includes(key)||false
-  const row=b.closest('.ideaEntry')
   const action=active?'إزالة من المحفوظات':'احفظ الفكرة'
   b.setAttribute('aria-pressed',String(active))
   b.setAttribute('aria-label',action+' — '+ideaByKey.get(key).title)
   b.title=action
-  b.querySelector('span').textContent=row?'إزالة':active?'محفوظة':'احفظ الفكرة'
  }
 }
 let ideaMessageTimer
@@ -141,7 +139,7 @@ function ideasPage(){
  const ideas=savedIdeas()
  show(1,`<div class="focus learn readingLesson ideaShelf">
  <h1>أفكاري المحفوظة (<span id="ideaCount">${ideas.length}</span>)</h1>
- <div id="emptyIdeas" ${ideas.length?'hidden':''}><p>لسّه ما حفظت أيّ فكرة. اضغط «احفظ الفكرة» جنب عنوانها بالدرس، وبتلاقيها هون مع الرسم والشرح.</p>
+ <div id="emptyIdeas" ${ideas.length?'hidden':''}><p>لسّه ما حفظت أيّ فكرة. اضغط على رمز الحفظ ${bookmarkIcon} جنب عنوان الفكرة بالدرس، وبتلاقيها هون مع الرسم والشرح.</p>
  <a data-route href="#/" class="lessonLink">افتح خطّة الدراسة ←</a></div>
  <div class="ideaEntries">${map(ideas,({i,j,title,key})=>`<section class="ideaEntry" id="entry-${key}">
  <div class="undoBar"><span>انشالت «${title}»</span><button type="button" class="undoIdea soft" data-idea="${key}" onclick="toggleIdea(this)">تراجع</button></div>

@@ -32,10 +32,10 @@ The v26 fixture enables `progress_update_test.py`. The v18 fixture exercises the
 
 ## Release on GitHub Pages
 
-Every push to `main` starts [Publish driving course](../.github/workflows/pages.yml). The workflow installs Python and Chromium, rebuilds HTML and PDF from source, runs the three smoke tests, then uploads only the newly built `index.html` and `Theory.pdf`. A failing build stops deployment. The deploy job needs Pages write and OIDC permissions. The build job only has read access to the repository.
+Every push to `main` starts [Publish driving course](../.github/workflows/pages.yml). The workflow installs Python and Chromium, rebuilds HTML and PDF from source, runs the three smoke tests, then builds and checks the public reader before uploading `_site/`. A failing build stops deployment. The deploy job needs Pages write and OIDC permissions. The build job only has read access to the repository.
 
 - Keep Settings → Pages → Build and deployment → Source set to **GitHub Actions**. Use the [workflow runs](https://github.com/MaherSaleem/palestine-touria-website/actions/workflows/pages.yml) to check a commit or manually redeploy `main`.
 - Before shipping, run the full checks locally, review the diff and keep the downloadable files in `dist/` current. Keep personal fixtures, credentials and logs out of git.
-- After deployment, verify the published URL with the repository subpath, a lesson deep link and the adjacent `Theory.pdf`. Use relative asset URLs. A rebuild can change PDF metadata.
+- After deployment, verify the published URL with the repository subpath, the XML sitemap and a static lesson, a lesson deep link and the adjacent `Theory.pdf`. Use relative asset URLs. A rebuild can change PDF metadata.
 - Preserve the existing storage key. GitHub Pages and the previous hosting domain have separate browser storage. Publishing here leaves the previous site untouched.
 - To roll back, revert the faulty change on `main` after checking storage compatibility. The revert triggers the same checks and deployment.

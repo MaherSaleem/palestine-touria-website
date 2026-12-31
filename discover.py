@@ -1,0 +1,178 @@
+"""Build the GitHub Pages publication from dist, with a crawlable Arabic reader."""
+from html import escape
+import json
+from pathlib import Path
+import re
+import shutil
+from xml.etree import ElementTree as ET
+from playwright.sync_api import sync_playwright
+from browser_support import CHROMIUM
+from course import compile_course
+
+BASE = 'https://mahersaleem.github.io/palestine-touria-website/'
+OUT = Path('_site')
+SRC = Path('discover')
+BRAND = 'تؤوريا الخصوصي في فلسطين'
+SUMMARY = 'تعلّم التؤوريا لرخصة السياقة الخصوصي في فلسطين. شروحات ورسومات متحرّكة للأولوية والمسالك والوقوف، وصور الشاخصات ومعانيها، وأسئلة وامتحانات تجريبية.'
+pages = {}
+
+
+def extract():
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=CHROMIUM)
+        page = browser.new_page(viewport={'width': 1300, 'height': 1000}, reduced_motion='reduce')
+        page.route('http://localhost/**',lambda r:r.fulfill(path='dist/index.html',content_type='text/html'))
+        page.goto('http://localhost/')
+        page.evaluate('document.fonts.ready')
+        data = page.evaluate((SRC/'extract.js').read_text())
+        page.evaluate("document.body.innerHTML='<main id=main></main>'")
+        render = (SRC/'render.js').read_text()
+        for key,img in data['images'].items():
+            assert img['alt'] and (img.get('src') or img['width'] and img['height']), key
+            img['width'],img['height'] = page.evaluate(render,img)
+            assert 0 < img['height'] < 6000, key
+            page.locator('#main').screenshot(path=OUT/'images'/f'{key}.png',animations='disabled')
+        browser.close()
+    return data
+
+
+def picture(key):
+    item = images[key]
+    src = f'../../images/{key}.png'
+    alt = escape(item['alt'])
+    return (f'<figure><a href="{src}" title="افتح الصورة بحجمها الكامل">'
+            f'<img loading="lazy" src="{src}" width="{item["width"]}" height="{item["height"]}" alt="{alt}">'
+            f'</a><figcaption>{alt}</figcaption></figure>')
+
+
+def metadata(path,title,desc,refs,kind):
+    url = BASE + path
+    pages[path] = list(dict.fromkeys(refs))
+    objects = [{'@type':'ImageObject','contentUrl':BASE+'images/'+key+'.png',
+                'caption':images[key]['alt'],'inLanguage':'ar'} for key in pages[path]]
+    schema = {'@context':'https://schema.org','@type':kind,'name':title,
+              'description':desc,'url':url,'inLanguage':'ar','isAccessibleForFree':True,
+              'image':objects}
+    if path:
+        schema['isPartOf']={'@type':'WebSite','name':BRAND,'url':BASE}
+    if kind == 'LearningResource':
+        schema['learningResourceType'] = 'درس مصوّر'
+        schema['educationalLevel'] = 'مبتدئ'
+    preview = objects[0] if objects else None
+    tags = {'description':desc,'robots':'index,follow,max-image-preview:large',
+            'og:locale':'ar_PS','og:title':title,'og:site_name':BRAND,
+            'og:type':'article' if kind=='LearningResource' else 'website',
+            'og:description':desc,'og:url':url,'twitter:card':'summary_large_image'}
+    if preview:
+        tags.update({'og:image':preview['contentUrl'],'og:image:alt':preview['caption']})
+    head = f'<link rel="canonical" href="{url}">'
+    for k,v in tags.items():
+        attr = 'property' if k.startswith('og:') else 'name'
+        head += f'<meta {attr}="{k}" content="{escape(v)}">\n'
+    return head + '<script type="application/ld+json">' + json.dumps(schema,ensure_ascii=False).replace('<',r'\u003c') + '</script>'
+
+
+def write_page(path,title,desc,refs,content,script='',kind='LearningResource'):
+    folder = OUT/path
+    folder.mkdir(parents=True,exist_ok=True)
+    root = '../'*path.count('/')
+    meta = metadata(path,title+' | '+BRAND,desc,refs,kind)
+    (folder/'index.html').write_text(f'''<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)} | {BRAND}</title>{meta}
+<link rel="stylesheet" href="{root}reader.css"></head>
+<body><header><nav><a href="{root}">{BRAND}</a>
+<a href="{root}guide/">فهرس الدروس والصور</a></nav></header>
+<main><h1>{escape(title)}</h1>{content}</main>
+<footer>مادة تدريبية مستقلة لرخصة الخصوصي في فلسطين. راجع النصوص الأصلية عند اختلاف المصادر.
+<nav><a href="https://al-shawa.ps/Content/subject9.pdf">منهاج الخصوصي 2015</a>
+<a href="https://roknramalha.com/file/palestine-traffic-signs-ministry.pdf">منهاج الشاخصات 2022</a>
+<a href="{root}#/references">كل المراجع</a><a href="{root}Theory.pdf">كتاب الدراسة PDF</a></nav></footer>
+{script}</body></html>''')
+
+
+def guides(data):
+    lessons = data['lessons']
+    index = '<p>'+SUMMARY+'</p><a class="action" href="../#/intro">ابدأ من المقدّمة ←</a>'
+    index += '<h2>إشارات المرور الفلسطينية ومعانيها</h2><div class="groups">'
+    for group in data['shapes']:
+        slug = group['slug']
+        title = 'شاخصات المرور في فلسطين — '+group['name']
+        index += f'<a href="../signs/{slug}/"><img width="76" height="76" src="../images/sign-{group["pic"]}.png" alt="">{group["name"]}</a>'
+        rows = group['rule'].split('|')
+        explanation = ''.join('<li>'+escape(t.replace('=',' — '))+'</li>' for t in rows)
+        refs = ['sign-'+str(k) for k in group['ids']]
+        content = (f'<ul>{explanation}</ul><div class="signs">'+''.join(map(picture,refs))+
+                   f'</div><a class="action" href="../../#/signs/{slug}">راجع المجموعة في التطبيق ←</a>')
+        write_page('signs/'+slug+'/',title,rows[0].replace('=',' — '),refs,content)
+    index += '</div>'
+    for start,end,chapter in compile_course()[1]:
+        index += f'<h2>{chapter}</h2><ol start="{start+1}">'
+        for i in range(start,end):
+            index += f'<li><a href="../lessons/{i+1}/">{escape(lessons[i]["title"])}</a></li>'
+        index += '</ol>'
+    cover = [k for k in data['lessons'][1]['cards'][0]['refs'] if k.startswith('idea-')]
+    assert cover
+    write_page('guide/','دروس التؤوريا بالصور والشاخصات',SUMMARY,[],index,kind='CollectionPage')
+    for number,lesson in enumerate(lessons,1):
+        cards = lesson['cards']
+        names = '، '.join(c['label'] for c in cards)
+        desc = lesson.get('intro') or 'شرح بالصور في درس «'+lesson['title']+'» يشمل '+names+'.'
+        body = f'<p>{escape(desc)}</p><a class="action" href="../../#/study/{number}/1">افتح الدرس مع الأسئلة ←</a>'
+        body += '<ol>'+''.join(f'<li><a href="#idea-{j}">{escape(c["name"])}</a></li>' for j,c in enumerate(cards,1))+'</ol>'
+        refs, timelines = [], {}
+        for j,card in enumerate(cards,1):
+            refs.extend(card['refs'])
+            html = re.sub(r'@@([A-Za-z0-9-]+)@@',lambda m:picture(m[1]),card['html'])
+            assert '@@' not in html
+            for key in re.findall(r'class="sample" data-id="(\d+)"',html):
+                if key in data['motion']:
+                    timelines[key] = data['motion'][key]
+            body += f'<article id="idea-{j}"><h2>{escape(card["name"])}</h2>{html}<a href="../../#/study/{number}/{j}">ادرس هالفكرة في التطبيق ←</a></article>'
+        if number < len(lessons):
+            body += f'<a class="action" href="../{number+1}/">الدرس التالي — {escape(lessons[number]["title"])} ←</a>'
+        script = ''
+        if timelines:
+            blob = json.dumps(timelines,ensure_ascii=False).replace('<',r'\u003c')
+            script = f'<script id="timelines" type="application/json">{blob}</script><script src="../../reader.js"></script>'
+        write_page(f'lessons/{number}/',lesson['title'],desc,refs,body,script)
+    return cover
+
+
+def publish(data):
+    global images
+    images = data['images']
+    cover = guides(data)
+    html = Path('dist/index.html').read_text()
+    meta = metadata('',BRAND,SUMMARY,cover,'WebSite')
+    intro = f'<h1>{BRAND}</h1><p>{SUMMARY}</p><a href="guide/">تصفّح الدروس والشاخصات بالصور</a>'
+    # JS replaces the initial panel. A normal anchor remains available on every route.
+    html = html.replace('</title>','</title>'+meta,1).replace('<main id="main"></main>',
+        '<main id="main">'+intro+'</main><footer style="text-align:center;padding:20px 12px 100px"><a style="display:inline-block;padding:12px;font-weight:700" href="guide/">فهرس الدروس والشاخصات بالصور ←</a></footer>')
+    (OUT/'index.html').write_text(html)
+    for f in ('400.ttf','700.ttf'):
+        shutil.copyfile(Path('assets')/f,OUT/f)
+    shutil.copyfile('license',OUT/'font-license.txt')
+    shutil.copyfile('dist/Theory.pdf',OUT/'Theory.pdf')
+    (OUT/'reader.css').write_text((SRC/'reader.css').read_text()+Path('player.css').read_text())
+    driving = Path('driving.js').read_text()
+    player = driving[driving.index('let frame=0,playing=null'):driving.index('function roadSafety(')]
+    (OUT/'reader.js').write_text((SRC/'reader.js').read_text()+'\n'+player)
+    sitemap = ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9',
+                         attrib={'xmlns:image':'http://www.google.com/schemas/sitemap-image/1.1'})
+    for path,refs in [*pages.items(),('Theory.pdf',[])]:
+        item = ET.SubElement(sitemap,'url')
+        ET.SubElement(item,'loc').text = BASE+path
+        for key in refs:
+            img = ET.SubElement(item,'image:image')
+            ET.SubElement(img,'image:loc').text = BASE+'images/'+key+'.png'
+    ET.indent(sitemap)
+    ET.ElementTree(sitemap).write(OUT/'sitemap.xml',encoding='utf-8',xml_declaration=True)
+    assert len(pages)==48 and set(images)==set().union(*pages.values())
+    print(len(pages),'HTML pages,',len(images),'illustrations,',len(data['motion']),'motion transcripts')
+
+
+if __name__ == '__main__':
+    (OUT/'images').mkdir(parents=True, exist_ok=True)
+    publish(extract())

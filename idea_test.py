@@ -21,7 +21,11 @@ with sync_playwright() as pw:
    assert not e(audit)['faults'],e(audit)['faults'][:3]
   assert e('ideaByKey.size===153 && outline.every(x=>readingCard(x.i,x.j).includes("saveIdea"))')
   e('lesson(1)')
+  bookmark=p.locator('#concept0 .saveIdea')
+  assert not bookmark.inner_text().strip() and bookmark.get_attribute('aria-label').startswith('احفظ الفكرة')
+  assert bookmark.bounding_box()['width']>=44
   click('#concept0 .saveIdea')
+  assert bookmark.get_attribute('aria-pressed')=='true' and bookmark.get_attribute('aria-label').startswith('إزالة')
   assert e("st.ideaKeys.join()==='36' && !savedIds().length")
   assert 'أفكاري' in p.locator('#ideaNotice').inner_text()
   check('first')

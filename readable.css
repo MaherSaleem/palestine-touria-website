@@ -235,7 +235,7 @@ button.saveIdea{display:inline-flex;align-items:center;justify-content:center;fl
 .undoBar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;background:#fff;border-radius:var(--control-radius)}
 .undoIdea{flex:none;min-height:44px}
 @media(max-width:550px){
- button.saveIdea{flex-direction:column;gap:3px;min-width:65px;font-size:12px;padding:5px}
+ .ideaShelf button.saveIdea{flex-direction:column;gap:3px;min-width:65px;font-size:12px;padding:5px}
  .ideaHead{gap:7px}
  .learn .concept .ideaHead h2{gap:7px}
  .ideaHead h2>span{width:30px;height:30px}
@@ -257,3 +257,10 @@ button.saveIdea{display:inline-flex;align-items:center;justify-content:center;fl
 @media screen {
  .concept .stage svg.slopeParking, .pictureDialog .stage svg.slopeParking{width:100%;height:auto;max-height:360px}
 }
+
+.readingLesson:not(.ideaShelf) button.saveIdea{width:44px;height:44px;padding:0}
+.readingLesson:not(.ideaShelf) button.saveIdea svg,#emptyIdeas svg{width:19px;height:23px;vertical-align:middle}
+#emptyIdeas svg{fill:none}
+
+.planFinish{margin:clamp(30px,5vw,48px) 0 12px;font-size:clamp(21px,3vw,25px)}
+.planFinish+.plan{margin-top:0}

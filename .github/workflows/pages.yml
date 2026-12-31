@@ -32,8 +32,8 @@ jobs:
         run: |
           export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright; print(sync_playwright().start().chromium.executable_path)')"
           python project.py test --jobs 2
-          mkdir _site
-          cp dist/index.html dist/Theory.pdf _site/
+          python discover.py
+          python check_pages.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
