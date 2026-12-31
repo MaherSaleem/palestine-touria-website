@@ -1,7 +1,7 @@
 """Test the Pages bundle at its real project subpath with a clean browser context."""
 from pathlib import Path
 from urllib.parse import urlsplit
-from xml.etree import ElementTree as ET
+from sitemap_check import validate
 import mimetypes
 from playwright.sync_api import sync_playwright
 from discover import OUT,BASE,CHROMIUM,VERIFICATION
@@ -23,7 +23,8 @@ home = raw.split('<head>',1)[1].split('</head>',1)[0]
 for name, value in VERIFICATION.items():
     assert home.count(f'<meta name="{name}" content="{value}">') == 1
 
-urls = [n.text for n in ET.parse(OUT/'sitemap.xml').iterfind('.//{*}loc')]
+locations, images = validate((OUT/'sitemap.xml').read_bytes())
+urls = locations | images
 assert len(set(urls))==358
 for url in urls:
     assert url.startswith(BASE)
