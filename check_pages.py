@@ -4,13 +4,29 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 import mimetypes
 from playwright.sync_api import sync_playwright
-from discover import OUT,BASE,CHROMIUM
+from discover import OUT,BASE,CHROMIUM,VERIFICATION
+from indexnow import KEY, MANIFEST, payload
+import json
+
+assert (OUT/(KEY+'.txt')).read_text() == KEY
+paths = json.loads((OUT/MANIFEST).read_text())
+assert payload(BASE,paths)['keyLocation'] == BASE+KEY+'.txt'
+for bad in ('../', '/other/', 'https://other/', '%2e%2e/'):
+    try:
+        payload(BASE,[bad])
+    except ValueError:
+        continue
+    raise AssertionError(bad)
+home = (OUT/'index.html').read_text().split('<style>',1)[0]
+for name, value in VERIFICATION.items():
+    assert home.count(f'<meta name="{name}" content="{value}">') == 1
 
 urls = [n.text for n in ET.parse(OUT/'sitemap.xml').iterfind('.//{*}loc')]
-assert len(set(urls))==357
+assert len(set(urls))==358
 for url in urls:
     assert url.startswith(BASE)
     assert (OUT/url[len(BASE):]/'index.html' if url.endswith('/') else OUT/url[len(BASE):]).stat().st_size
+assert {BASE+p for p in paths} == {url for url in urls if url.endswith('/')}
 errors=[]
 def serve(route):
     path = urlsplit(route.request.url).path
@@ -28,14 +44,35 @@ with sync_playwright() as pw:
         tab.route('**/*',serve)
         tab.on('pageerror',lambda e:errors.append(str(e)))
         count=0
+        links={}
+        descriptions=set()
+        titles=set()
         for url in sorted(set(urls)):
             if not url.endswith('/'): continue
             tab.goto(url)
             tab.evaluate('document.fonts.ready')
+            links[url]=tab.evaluate("Array.from(document.links, a=>a.href.split('#')[0])")
+            desc=tab.locator('meta[name=description]').get_attribute('content')
+            assert desc and desc not in descriptions, url
+            descriptions.add(desc)
+            assert tab.title() and tab.title() not in titles, url
+            titles.add(tab.title())
             failures=tab.evaluate('''async () => {
               const errors=[];
               const data=JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
               if (data.url!==location.href || document.querySelector('link[rel=canonical]').href!==location.href) errors.push('metadata')
+              if(document.querySelectorAll('h1').length!==1)errors.push('heading')
+              if(!document.querySelector('meta[property="og:image"]') || !data.image.length)errors.push('preview')
+              if(data.isPartOf){
+                for(const item of data.image){
+                  const img=Array.from(document.images).find(im=>im.src===item.contentUrl)
+                  if(!img || !item.caption || item['@type']!=='ImageObject') errors.push('image schema')
+                  if(img?.closest('figure') && img.alt!==item.caption)errors.push('caption')
+                }
+              }
+              for(const steps of document.querySelectorAll('.steps')){
+                if(!steps.textContent.trim() || !steps.closest('.sample').querySelector('figure img'))errors.push('transcript')
+              }
               if(document.documentElement.scrollWidth>innerWidth)errors.push('overflow')
               for(const im of document.images){
                 im.loading='eager'
@@ -57,8 +94,14 @@ with sync_playwright() as pw:
             }''')
             if failures:errors.append([url,failures])
             count+=tab.locator('.motion').count()
-            if url.endswith(('/lessons/26/','/guide/','/lessons/1/','/lessons/24/','/lessons/2/')):
+            if url.endswith(('/practice/','/lessons/26/','/guide/','/lessons/1/','/lessons/24/','/lessons/2/')):
                 tab.screenshot(path=f'.qa/reader-{url.split("/")[-2]}-{width}.png')
+        reachable={BASE}
+        while True:
+            more={link for page in reachable for link in links.get(page,[]) if link.startswith(BASE)}
+            if more <= reachable: break
+            reachable.update(more)
+        assert set(links) <= reachable, set(links)-reachable
         assert count==91,count
         tab.goto(BASE+'lessons/26/#idea-3')
         tab.locator('#idea-3>a').click()

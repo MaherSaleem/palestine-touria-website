@@ -15,6 +15,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.course.outputs.changed }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +31,7 @@ jobs:
           python -m pip install -r requirements.txt
           python -m playwright install --with-deps chromium
       - name: Build HTML and indexed book, then check the course
+        id: course
         run: |
           export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright; print(sync_playwright().start().chromium.executable_path)')"
           python project.py test --jobs 2
@@ -53,3 +56,19 @@ jobs:
       - name: Publish to GitHub Pages
         id: publish
         uses: actions/deploy-pages@v4
+
+  notify:
+    needs: [build, deploy]
+    if: needs.build.outputs.changed != '' && needs.build.outputs.changed != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Notify IndexNow of changed HTML pages
+        continue-on-error: true
+        env:
+          SITE_BASE: https://mahersaleem.github.io/palestine-touria-website/
+          CHANGED: ${{ needs.build.outputs.changed }}
+        run: python3 indexnow.py

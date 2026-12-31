@@ -8,12 +8,18 @@ from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright
 from browser_support import CHROMIUM
 from course import compile_course
+from indexnow import prepare
 
 BASE = 'https://mahersaleem.github.io/palestine-touria-website/'
 OUT = Path('_site')
 SRC = Path('discover')
 BRAND = 'تؤوريا الخصوصي في فلسطين'
 SUMMARY = 'تعلّم التؤوريا لرخصة السياقة الخصوصي في فلسطين. شروحات ورسومات متحرّكة للأولوية والمسالك والوقوف، وصور الشاخصات ومعانيها، وأسئلة وامتحانات تجريبية.'
+# Public ownership proofs. Keep them in the hosted homepage head across builds.
+VERIFICATION = {
+    'google-site-verification': 'ciwSgr1Uypc7-TScm7A1X_ZbFQg4DkarWB27on5JJbg',
+    'msvalidate.01': 'D84CB57D85538D4F42ACC9DB279AA333',
+}
 pages = {}
 
 
@@ -36,9 +42,9 @@ def extract():
     return data
 
 
-def picture(key):
+def picture(key, root='../../'):
     item = images[key]
-    src = f'../../images/{key}.png'
+    src = f'{root}images/{key}.png'
     alt = escape(item['alt'])
     return (f'<figure><a href="{src}" title="افتح الصورة بحجمها الكامل">'
             f'<img loading="lazy" src="{src}" width="{item["width"]}" height="{item["height"]}" alt="{alt}">'
@@ -49,6 +55,7 @@ def metadata(path,title,desc,refs,kind):
     url = BASE + path
     pages[path] = list(dict.fromkeys(refs))
     objects = [{'@type':'ImageObject','contentUrl':BASE+'images/'+key+'.png',
+                'width':images[key]['width'], 'height':images[key]['height'],
                 'caption':images[key]['alt'],'inLanguage':'ar'} for key in pages[path]]
     schema = {'@context':'https://schema.org','@type':kind,'name':title,
               'description':desc,'url':url,'inLanguage':'ar','isAccessibleForFree':True,
@@ -58,12 +65,17 @@ def metadata(path,title,desc,refs,kind):
     if kind == 'LearningResource':
         schema['learningResourceType'] = 'درس مصوّر'
         schema['educationalLevel'] = 'مبتدئ'
-    preview = objects[0] if objects else None
+        schema['teaches'] = title.split(' | ')[0]
+    preview = next((im for im in objects if im['width'] >= 1200), objects[0] if objects else None)
     tags = {'description':desc,'robots':'index,follow,max-image-preview:large',
             'og:locale':'ar_PS','og:title':title,'og:site_name':BRAND,
             'og:type':'article' if kind=='LearningResource' else 'website',
             'og:description':desc,'og:url':url,'twitter:card':'summary_large_image'}
+    if not path:
+        tags.update(VERIFICATION)
     if preview:
+        tags.update({'og:image:width':str(preview['width']), 'og:image:height':str(preview['height']),
+                     'twitter:image':preview['contentUrl'], 'twitter:image:alt':preview['caption']})
         tags.update({'og:image':preview['contentUrl'],'og:image:alt':preview['caption']})
     head = f'<link rel="canonical" href="{url}">'
     for k,v in tags.items():
@@ -76,11 +88,13 @@ def write_page(path,title,desc,refs,content,script='',kind='LearningResource'):
     folder = OUT/path
     folder.mkdir(parents=True,exist_ok=True)
     root = '../'*path.count('/')
+    content = content.replace('<img loading="lazy"', '<img loading="eager"', 1)
     meta = metadata(path,title+' | '+BRAND,desc,refs,kind)
     (folder/'index.html').write_text(f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} | {BRAND}</title>{meta}
+<link rel="preload" href="{root}400.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="{root}reader.css"></head>
 <body><header><nav><a href="{root}">{BRAND}</a>
 <a href="{root}guide/">فهرس الدروس والصور</a></nav></header>
@@ -88,6 +102,8 @@ def write_page(path,title,desc,refs,content,script='',kind='LearningResource'):
 <footer>مادة تدريبية مستقلة لرخصة الخصوصي في فلسطين. راجع النصوص الأصلية عند اختلاف المصادر.
 <nav><a href="https://al-shawa.ps/Content/subject9.pdf">منهاج الخصوصي 2015</a>
 <a href="https://roknramalha.com/file/palestine-traffic-signs-ministry.pdf">منهاج الشاخصات 2022</a>
+<a href="https://maqam.najah.edu/legislation/79/">قانون المرور</a>
+<a href="https://maqam.najah.edu/legislation/784/">اللائحة التنفيذية</a>
 <a href="{root}#/references">كل المراجع</a><a href="{root}Theory.pdf">كتاب الدراسة PDF</a></nav></footer>
 {script}</body></html>''')
 
@@ -95,6 +111,10 @@ def write_page(path,title,desc,refs,content,script='',kind='LearningResource'):
 def guides(data):
     lessons = data['lessons']
     index = '<p>'+SUMMARY+'</p><a class="action" href="../#/intro">ابدأ من المقدّمة ←</a>'
+    index += '''<h2>شو بدّك تراجع اليوم؟</h2><ul>
+<li><a href="../lessons/11/">أولوية المرور في المفترقات — مين بمرّ أوّل؟</a></li>
+<li><a href="../lessons/23/">شو الفرق بين الوقوف والتوقّف؟</a></li>
+<li><a href="../practice/">أسئلة ونماذج امتحان التؤوريا الفلسطيني</a></li></ul>'''
     index += '<h2>إشارات المرور الفلسطينية ومعانيها</h2><div class="groups">'
     for group in data['shapes']:
         slug = group['slug']
@@ -105,6 +125,9 @@ def guides(data):
         refs = ['sign-'+str(k) for k in group['ids']]
         content = (f'<ul>{explanation}</ul><div class="signs">'+''.join(map(picture,refs))+
                    f'</div><a class="action" href="../../#/signs/{slug}">راجع المجموعة في التطبيق ←</a>')
+        related = {'priority':6, 'rail':21, 'road':5, 'lights':8, 'triangles':3,
+                   'red':4, 'blue':4, 'boards':1, 'end':16, 'markers':1}[slug]
+        content += f'<p>شوف كمان <a href="../../lessons/{related}/">{escape(lessons[related-1]["title"])}</a></p>'
         write_page('signs/'+slug+'/',title,rows[0].replace('=',' — '),refs,content)
     index += '</div>'
     for start,end,chapter in compile_course()[1]:
@@ -114,7 +137,25 @@ def guides(data):
         index += '</ol>'
     cover = [k for k in data['lessons'][1]['cards'][0]['refs'] if k.startswith('idea-')]
     assert cover
-    write_page('guide/','دروس التؤوريا بالصور والشاخصات',SUMMARY,[],index,kind='CollectionPage')
+    write_page('guide/','دروس التؤوريا بالصور والشاخصات','فهرس 36 درس لتعليم السياقة في فلسطين. اختار موضوع، شوف الشاخصات حسب شكلها، وتابع حركة المركبات خطوة خطوة.',
+               ['sign-'+str(g['pic']) for g in data['shapes']],index,kind='CollectionPage')
+    practice = '''<p>التؤوريا هي امتحان السياقة النظري. هون بتقدر تتدرّب مجانًا على أسئلة فئة الخصوصي في فلسطين. الأسئلة مش نسخة رسمية من امتحان الوزارة.</p>
+<h2>أتمرّن ولا أجرّب حالي؟</h2>
+<p>إذا لسه بتتعلّم، اختار التصحيح الفوري عشان تشوف شرح الجواب بعد ما تختار.
+بالمحاكاة، بتجاوب على 30 سؤال وبتشوف النتيجة بعد التسليم. راجع الأسئلة اللي تركتها كمان.</p>
+<a class="action" href="../#/exam">افتح الامتحانات ←</a>
+<h2>كيف أعيد نفس النموذج؟</h2>
+<p>اختار رقم من بين 20 نموذج ثابت. سجّل الرقم عشان تقدر ترجع لنفس الأسئلة.
+ولو بدّك تشكيلة جديدة، جرّب امتحان عشوائي.</p>
+<a href="../#/exam/models">اختار نموذج من القائمة</a>
+<h2>جرّب هالموقف قبل الامتحان</h2>
+<p>إنت سائق الخضراء. وين الزرقاء بالنسبة إلك؟ حدّد اليمين من مقعد السائق، وبعدين شوف الحركة بالدرس.</p>'''
+    practice += picture('idea-30-1', '../')
+    practice += '''<nav><a href="../lessons/11/">شوف ترتيب المرور بالمفترق</a>
+<a href="../signs/priority/">راجع شاخصات الأولوية</a></nav>'''
+    write_page('practice/', 'نماذج امتحان التؤوريا الفلسطيني وأسئلة تدريبية',
+               'تدرّب على امتحان الخصوصي في فلسطين. اختار نموذج ثابت أو امتحان عشوائي، وشوف متى تستخدم التصحيح الفوري ومتى تجرّب المحاكاة.',
+               ['idea-30-1'], practice)
     for number,lesson in enumerate(lessons,1):
         cards = lesson['cards']
         names = '، '.join(c['label'] for c in cards)
@@ -136,7 +177,19 @@ def guides(data):
         if timelines:
             blob = json.dumps(timelines,ensure_ascii=False).replace('<',r'\u003c')
             script = f'<script id="timelines" type="application/json">{blob}</script><script src="../../reader.js"></script>'
-        write_page(f'lessons/{number}/',lesson['title'],desc,refs,body,script)
+        if number == 23:
+            body += '''<p>للمراجعة، شوف تعريف الوقوف في
+<a href="https://maqam.najah.edu/legislation/79/">قانون المرور، المادة 1</a>،
+والشاخصتين 329 و330 في <a href="https://roknramalha.com/file/palestine-traffic-signs-ministry.pdf#page=18">منهاج الشاخصات، ص 18</a>.</p>'''
+        title = {11:'أولوية المرور في المفترقات — مين بمرّ أوّل؟',
+                 23:'شو الفرق بين الوقوف والتوقّف؟'}.get(number,lesson['title'])
+        body += '<nav><a href="../../practice/">تدرّب على أسئلة التؤوريا</a>'
+        if number > 1:
+            body += f'<a href="../{number-1}/">الدرس السابق — {escape(lessons[number-2]["title"])}</a>'
+        body += '</nav>'
+        if not lesson.get('intro') and len(desc)>155:
+            desc = 'درس مصوّر عن '+lesson['title']+'، من أمثلته '+cards[0]['name']+' و'+cards[1]['name']+'.'
+        write_page(f'lessons/{number}/',title,desc,refs,body,script)
     return cover
 
 
@@ -149,7 +202,7 @@ def publish(data):
     intro = f'<h1>{BRAND}</h1><p>{SUMMARY}</p><a href="guide/">تصفّح الدروس والشاخصات بالصور</a>'
     # JS replaces the initial panel. A normal anchor remains available on every route.
     html = html.replace('</title>','</title>'+meta,1).replace('<main id="main"></main>',
-        '<main id="main">'+intro+'</main><footer style="text-align:center;padding:20px 12px 100px"><a style="display:inline-block;padding:12px;font-weight:700" href="guide/">فهرس الدروس والشاخصات بالصور ←</a></footer>')
+        '<main id="main">'+intro+'</main><footer style="text-align:center;padding:20px 12px 100px"><a style="display:inline-block;padding:12px;font-weight:700" href="guide/">فهرس الدروس والشاخصات بالصور ←</a> <a style="display:inline-block;padding:12px;font-weight:700" href="practice/">نماذج الامتحان ←</a></footer>')
     (OUT/'index.html').write_text(html)
     for f in ('400.ttf','700.ttf'):
         shutil.copyfile(Path('assets')/f,OUT/f)
@@ -169,7 +222,8 @@ def publish(data):
             ET.SubElement(img,'image:loc').text = BASE+'images/'+key+'.png'
     ET.indent(sitemap)
     ET.ElementTree(sitemap).write(OUT/'sitemap.xml',encoding='utf-8',xml_declaration=True)
-    assert len(pages)==48 and set(images)==set().union(*pages.values())
+    assert len(pages)==49 and set(images)==set().union(*pages.values())
+    prepare(OUT, BASE, pages)
     print(len(pages),'HTML pages,',len(images),'illustrations,',len(data['motion']),'motion transcripts')
 
 
