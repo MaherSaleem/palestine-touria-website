@@ -60,3 +60,9 @@ python -m http.server 8081 --bind 127.0.0.1 --directory _site
 - `discover/render.js` produces standalone PNG stills from the same illustrations. Each lesson has regular HTML text, image captions, animation steps and links into the interactive app. The reader reuses the playback functions from `driving.js` and the shared `player.css`. Keep these functions together. A new player dependency needs to be available in both builds.
 - Check Arabic wording, thumbnails and motion on mobile. Verify the number of images, lessons and controls in the tests when deliberately changing coverage. CI starts from a clean checkout. Publish only the generated directory.
 - The sitemap can be submitted via a verified Search Console URL-prefix property. Publishing crawlable content does not guarantee discovery, ranking or citation.
+
+### Hosted application assets
+
+`hosted_assets.py` splits the outer stylesheet and classic script after the portable build and before structured metadata is inserted. Stable filenames use content-versioned query strings. The two local fonts are shared with the reader. The hosted script omits redundant raster data for vector-backed signs. Keep the two original images used directly in `draw.js` (63 and 64). If new code uses a raster directly, update the retention rule and check the corresponding scene. The reader still generates PNGs from the full embedded course.
+
+Run `python check_pages.py` after generating the release. It checks all sign sources, lesson markup and question data against the standalone version and simulates an in-place update with a bookmark and a partial quiz. Deploy the whole Pages artifact together. The tracked portable HTML remains self-contained.

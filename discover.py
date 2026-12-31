@@ -9,6 +9,7 @@ from playwright.sync_api import sync_playwright
 from browser_support import CHROMIUM
 from course import compile_course
 from indexnow import prepare
+from hosted_assets import split_bundle
 
 BASE = 'https://mahersaleem.github.io/palestine-touria-website/'
 OUT = Path('_site')
@@ -221,6 +222,7 @@ def publish(data):
     html = html.replace('<meta charset=', '<head><meta charset=', 1)
     html = html.replace('</style>', '</style></head><body>', 1)
     html = html.replace('</script></html>', '</script></body></html>', 1)
+    html = split_bundle(html, OUT, images)
     meta = metadata('',BRAND,SUMMARY,cover,'WebSite')
     intro = f'<h1>{BRAND}</h1><p>{SUMMARY}</p><a href="guide/">تصفّح الدروس والشاخصات بالصور</a>'
     # JS replaces the initial panel. A normal anchor remains available on every route.

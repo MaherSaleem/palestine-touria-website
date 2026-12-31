@@ -40,8 +40,41 @@ def serve(route):
     assert f.is_file(),f
     route.fulfill(path=f,content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
 
+def check_hosted(browser):
+    assert len(raw.encode()) < 32000
+    portable=Path('dist/index.html').read_bytes()
+    assert b'<script src=' not in portable and b'data:font/ttf;base64,' in portable
+    tab=browser.new_page(viewport={'width':360,'height':800})
+    tab.on('pageerror',lambda e:errors.append(str(e)))
+    tab.route('**/*',serve)
+    # Start with an embedded app, then serve the Pages release at the same origin.
+    tab.route(BASE,lambda route:route.fulfill(body=portable,content_type='text/html'), times=1)
+    tab.goto(BASE)
+    snapshot="""()=>JSON.stringify([
+      signs.map(s=>signSource(s.k)), all.map(x=>[x.id,x.q]),
+      units.map(([,ideas],i)=>ideas.map((_,j)=>readingCard(i,j)))
+    ])"""
+    before=tab.evaluate(snapshot)
+    tab.evaluate('lesson(1)')
+    tab.locator('#concept0 .saveIdea').click()
+    tab.evaluate('beginTest(1);answerStudy(1);advanceStudy();home()')
+    state="JSON.stringify([st.ideaKeys,st.trials,st.done,st.wrong])"
+    saved=tab.evaluate(state)
+    assert tab.evaluate("st.ideaKeys.includes('36') && !!st.trials[1] && !!localStorage.getItem('ps-theory-v2')")
+    tab.reload()
+    assert tab.evaluate("!!document.querySelector('script[src*=\"course.js\"]')")
+    assert tab.evaluate(state)==saved
+    tab.evaluate('document.fonts.ready')
+    assert tab.evaluate("document.fonts.check('17px Readex')")
+    tab.evaluate("st.ideaKeys=[]")
+    assert tab.evaluate(snapshot)==before
+    tab.close()
+    print('Portable and hosted signs, questions, lesson markup and progress match')
+
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=CHROMIUM)
+    check_hosted(browser)
     for width in (360,1280):
         tab=browser.new_page(viewport={'width':width,'height':850})
         tab.route('**/*',serve)
