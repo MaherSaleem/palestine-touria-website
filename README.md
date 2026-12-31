@@ -47,6 +47,6 @@ If Linux lacks browser libraries, Playwright provides `python -m playwright inst
 
 Start with [AGENTS.md](AGENTS.md) for the editing checklist. See [architecture](docs/ARCHITECTURE.md), [teaching and sources](docs/CONTENT.md), [QA](docs/QA.md) and [handoff](docs/HANDOFF.md). Claude Code reads [CLAUDE.md](CLAUDE.md).
 
-The portable version consists of [dist/index.html](dist/index.html) and [dist/Theory.pdf](dist/Theory.pdf). There is no backend or account system. Every push to `main` triggers a fresh build and smoke tests before deployment to GitHub Pages. The [public reader](docs/ARCHITECTURE.md#search-and-public-reader) adds static Arabic lesson pages and an image sitemap. See [deployment checks](docs/QA.md#release-on-github-pages).
+The portable version consists of [dist/index.html](dist/index.html) and [dist/Theory.pdf](dist/Theory.pdf). There is no backend or account system. Every push to `main` triggers a fresh build and smoke tests before deployment to GitHub Pages. The [public reader](docs/ARCHITECTURE.md#search-and-public-reader) adds static Arabic lesson pages and an image sitemap. See [deployment checks](docs/QA.md#release-on-github-pages) and [search monitoring](docs/SEO.md).
 
 The [font license](license) covers Readex Pro. No project-wide open-source license has been selected. Source documents and third-party graphics retain their respective rights.
