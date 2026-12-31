@@ -128,5 +128,5 @@ const applyIdea={
 }
 function applyCheck(keys){
  const item=keys.find(key=>applyIdea[key])
- return item&&!keys.some(k=>/^(C|\d)/.test(k))?'<div class="ideaTry tryPanel">'+tryHeading('سؤال سريع — بدون علامة')+smallCheck(...applyIdea[item])+'</div>':''
+ return item&&!keys.some(k=>/^(C|\d)/.test(k))?'<div class="ideaTry tryPanel">'+tryHeading('سؤال سريع')+smallCheck(...applyIdea[item])+'</div>':''
 }

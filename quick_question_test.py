@@ -23,6 +23,7 @@ with sync_playwright() as pw:
         state = 'JSON.stringify([st.done,st.wrong,st.trials,st.review,st.history])'
         before = page.evaluate(state)
         panel = check('.ideaTry', 'question')
+        assert 'بدون علامة' not in panel.inner_text()
         panel.locator('button').first.click()
         assert panel.locator('.tryReason').is_visible()
         panel.locator('button').nth(1).click()
