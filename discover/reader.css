@@ -34,3 +34,4 @@ input{width:100%;height:44px;accent-color:#076754;margin:0}
 table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:7px;text-align:start;border-bottom:1px solid #cad5cf}th{background:#e6f3e8}
 :focus-visible{outline:3px solid #005bb5;outline-offset:3px}
 @media(max-width:520px){.groups,.signs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.groups a,.signs figure{padding:12px 8px}.driveTools button{padding:10px 12px;font-size:16px}}
+@media(max-width:540px){header nav{flex-direction:column;align-items:flex-start}}
