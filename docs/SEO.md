@@ -2,10 +2,19 @@
 
 The only managed prefix is [the course](https://mahersaleem.github.io/palestine-touria-website/), including the trailing slash. Keep the public Google and Bing verification tags in the homepage head via `discover.py`. They are public proofs, separate from account credentials. Never commit private credentials or export browser profiles.
 
+## Dashboard snapshot at setup (2026-12-31)
+
+Both Google Search Console URL-prefix ownership and Bing Webmaster Tools ownership were verified independently via HTML tags for the exact course prefix. Google email notifications were enabled. Bing crawl error and index issue notifications were enabled.
+
+- [Google Sitemaps](https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fmahersaleem.github.io%2Fpalestine-touria-website%2F) accepted submission and a retry. The report still said “Couldn't fetch” with zero discovered pages despite the correct link, HTTP 200, application/xml and a successful local parse. Recheck after processing. If persistent, inspect the sitemap URL with the live test, check the root robots response, redirects, DNS, CDN availability and response headers. Do not repeatedly submit or delete the property.
+- Google reported the home, guide, lessons/11/ and practice/ unknown at inspection. All four received explicit priority crawl queue confirmations. Pages was processing and neither device class had sufficient Core Web Vitals data. No Google indexing or impressions confirmed.
+- [Bing Sitemaps](https://www.bing.com/webmasters/sitemaps?siteUrl=https://mahersaleem.github.io/palestine-touria-website/) was processing. Bing reported the homepage indexed. The live test found the title and description missing from the older crawl now present. A refresh request succeeded. The remaining HTML size notice concerns the portable app bundle. Consider hosted-only asset splitting after testing offline distribution and storage. No ranking claims.
+- A [Bing Site Scan](https://www.bing.com/webmasters/sitescan?siteUrl=https://mahersaleem.github.io/palestine-touria-website/) limited to the sitemap and 50 pages was processing with email updates. Review the report when ready. [AI Performance](https://www.bing.com/webmasters/aiperformance?siteUrl=https://mahersaleem.github.io/palestine-touria-website/) is available for citation monitoring.
+
 ## Evidence and limitations
 
 - The [first correction](https://github.com/MaherSaleem/palestine-touria-website/pull/1) adds literal head and body elements after both verification clients rejected implicit HTML boundaries. Preserve the raw HTML regression check. See the [deployment](https://github.com/MaherSaleem/palestine-touria-website/actions/runs/52982527674).
-- First publication returned IndexNow HTTP 202 for 49 URLs. HTTP GET checks reached all 358 distinct sitemap targets and matched PNG dimensions with JSON-LD. Synthetic requests to the home, lesson 11 and its poster returned the same sizes for Googlebot, Googlebot-Image, bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot and GoogleOther.
+- First publication returned IndexNow HTTP 202 for 49 URLs. The next run returned HTTP 200 for two changed URLs. HTTP GET checks reached all 358 distinct sitemap targets and matched PNG dimensions with JSON-LD. Synthetic requests to the home, lesson 11 and its poster returned the same sizes for Googlebot, Googlebot-Image, bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot and GoogleOther.
 - The full suite passed 21 scripts with a prior release. No private historical v18 or v26 fixtures were used. Reader checks passed at 360 and 1280 px with all 91 players. In a local Chromium sample at 360 px the practice page layout shift score fell from 0.205 to zero after stabilizing header wrapping. This is a lab observation. Wait for real Core Web Vitals before drawing conclusions about field performance.
 
 ## Publication and discovery
