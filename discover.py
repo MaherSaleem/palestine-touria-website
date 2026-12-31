@@ -108,6 +108,19 @@ def write_page(path,title,desc,refs,content,script='',kind='LearningResource'):
 {script}</body></html>''')
 
 
+# Cross-links belong beside the illustrated decision, outside the graded app.
+RELATED_IDEAS = {
+    (2, 1): (11, 1, 'كيف بتطبّق قاعدة اليمين من مقعد السائق؟'),
+    (6, 3): (11, 2, 'شوف كيف شاخصة «قف» بتغيّر الأولوية بالمفترق'),
+    (8, 5): (11, 3, 'كيف بترتّب مرور ثلاث مركبات بالمفترق؟'),
+    (11, 1): (2, 1, 'كيف بتحدّد من وين جاية المركبة الزرقاء؟'),
+    (11, 2): (6, 3, 'راجع الفرق بين «قف» و«أعطِ حق الأولوية»'),
+    (13, 2): (11, 3, 'راجع ترتيب المرور بالمفترق خطوة خطوة'),
+    (22, 1): (19, 1, 'شوف كيف بتنحجب الرؤية عند ممرّ المشاة'),
+    (26, 1): (23, 3, 'شو بتعني ألوان الرصيف؟'),
+}
+
+
 def guides(data):
     lessons = data['lessons']
     index = '<p>'+SUMMARY+'</p><a class="action" href="../#/intro">ابدأ من المقدّمة ←</a>'
@@ -128,6 +141,8 @@ def guides(data):
         related = {'priority':6, 'rail':21, 'road':5, 'lights':8, 'triangles':3,
                    'red':4, 'blue':4, 'boards':1, 'end':16, 'markers':1}[slug]
         content += f'<p>شوف كمان <a href="../../lessons/{related}/">{escape(lessons[related-1]["title"])}</a></p>'
+        if slug == 'priority':
+            content += '<p><a href="../../lessons/11/#idea-2">كيف بتغيّر الشاخصة حق الأولوية بالمفترق؟</a></p>'
         write_page('signs/'+slug+'/',title,rows[0].replace('=',' — '),refs,content)
     index += '</div>'
     for start,end,chapter in compile_course()[1]:
@@ -170,6 +185,10 @@ def guides(data):
             for key in re.findall(r'class="sample" data-id="(\d+)"',html):
                 if key in data['motion']:
                     timelines[key] = data['motion'][key]
+            if (number, j) in RELATED_IDEAS:
+                target, idea, label = RELATED_IDEAS[number, j]
+                assert 1 <= idea <= len(lessons[target-1]['cards'])
+                html += f'<p><a href="../{target}/#idea-{idea}">{escape(label)}</a></p>'
             body += f'<article id="idea-{j}"><h2>{escape(card["name"])}</h2>{html}<a href="../../#/study/{number}/{j}">ادرس هالفكرة في التطبيق ←</a></article>'
         if number < len(lessons):
             body += f'<a class="action" href="../{number+1}/">الدرس التالي — {escape(lessons[number]["title"])} ←</a>'
