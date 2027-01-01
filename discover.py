@@ -128,8 +128,9 @@ def guides(data):
     index += '''<h2>شو بدّك تراجع اليوم؟</h2><ul>
 <li><a href="../lessons/11/">أولوية المرور في المفترقات — مين بمرّ أوّل؟</a></li>
 <li><a href="../lessons/23/">شو الفرق بين الوقوف والتوقّف؟</a></li>
+<li><a href="../lessons/26/#idea-3">لو وقفت على منحدر، لوين بتلفّ العجلات؟</a></li>
 <li><a href="../practice/">أسئلة ونماذج امتحان التؤوريا الفلسطيني</a></li></ul>'''
-    index += '<h2>إشارات المرور الفلسطينية ومعانيها</h2><div class="groups">'
+    index += '<h2>إشارات المرور الفلسطينية ومعانيها</h2><p>شوف وين رأس المثلّث. قارن بين <a href="../signs/triangles/">مثلّثات التحذير</a> ورأسها لفوق، و<a href="../lessons/6/#idea-2">شاخصة «أعطِ حق الأولوية»</a> ورأسها لتحت.</p><div class="groups">'
     for group in data['shapes']:
         slug = group['slug']
         title = 'شاخصات المرور في فلسطين — '+group['name']
@@ -167,8 +168,11 @@ def guides(data):
 <h2>جرّب هالموقف قبل الامتحان</h2>
 <p>إنت سائق الخضراء. وين الزرقاء بالنسبة إلك؟ حدّد اليمين من مقعد السائق، وبعدين شوف الحركة بالدرس.</p>'''
     practice += picture('idea-30-1', '../')
-    practice += '''<nav><a href="../lessons/11/">شوف ترتيب المرور بالمفترق</a>
-<a href="../signs/priority/">راجع شاخصات الأولوية</a></nav>'''
+    practice += '''<p>الزرقاء جاية من يمين سائق الخضراء، حتى لو سهمها رايح لليسار.
+<a href="../lessons/11/">شوف مين بمرّ أوّل بالمفترق وليش</a>.</p>
+<h2>شو أراجع إذا لخبطت بالسؤال؟</h2>
+<ul><li>كيف بتفرّق بين التحذير من «قف» ووجوب التوقّف؟ شوف <a href="../signs/triangles/">مثلّث «أمامك شاخصة قف»</a> وقارنه مع <a href="../signs/priority/">شاخصة «قف» نفسها</a>.</li>
+<li>إذا كان السؤال عن الوقوف على منحدر، حدّد إذا السيارة طالعة أو نازلة وإذا في رصيف. <a href="../lessons/26/#idea-3">شوف اتجاه العجلات بالحالات الثلاث</a>.</li></ul>'''
     write_page('practice/', 'نماذج امتحان التؤوريا الفلسطيني وأسئلة تدريبية',
                'تدرّب على امتحان الخصوصي في فلسطين. اختار نموذج ثابت أو امتحان عشوائي، وشوف متى تستخدم التصحيح الفوري ومتى تجرّب المحاكاة.',
                ['idea-30-1'], practice)
@@ -225,6 +229,12 @@ def publish(data):
     html = split_bundle(html, OUT, images)
     meta = metadata('',BRAND,SUMMARY,cover,'WebSite')
     intro = f'<h1>{BRAND}</h1><p>{SUMMARY}</p><a href="guide/">تصفّح الدروس والشاخصات بالصور</a>'
+    # Provide a usable starting point even if the interactive course cannot load.
+    intro += '''<h2>مراجعة بالصور</h2><ul>
+<li>بالمفترق، <a href="lessons/11/">مين بمرّ أوّل؟</a> وكيف بتغيّر <a href="signs/priority/">شاخصات الأولوية</a> القرار؟</li>
+<li>شو بتعني <a href="signs/triangles/">الرموز جوّا مثلّثات التحذير</a>؟</li>
+<li>كيف بتوجّه العجلات عند <a href="lessons/26/#idea-3">الوقوف على منحدر</a>؟</li>
+</ul><a href="Theory.pdf">كتاب الدراسة PDF</a>'''
     # JS replaces the initial panel. A normal anchor remains available on every route.
     html = html.replace('</title>','</title>'+meta,1).replace('<main id="main"></main>',
         '<main id="main">'+intro+'</main><footer style="text-align:center;padding:20px 12px 100px"><a style="display:inline-block;padding:12px;font-weight:700" href="guide/">فهرس الدروس والشاخصات بالصور ←</a> <a style="display:inline-block;padding:12px;font-weight:700" href="practice/">نماذج الامتحان ←</a></footer>')

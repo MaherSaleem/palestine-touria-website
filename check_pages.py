@@ -72,8 +72,28 @@ def check_hosted(browser):
     print('Portable and hosted signs, questions, lesson markup and progress match')
 
 
+def check_static_entries(browser):
+    tab=browser.new_page(java_script_enabled=False,viewport={'width':360,'height':800})
+    tab.route('**/*',serve)
+    for path in ('','guide/','practice/'):
+        tab.goto(BASE+path)
+        links=tab.evaluate("Array.from(document.links).filter(a=>a.innerText.trim() && a.getClientRects().length).map(a=>a.href.split('#')[0])")
+        for target in ('lessons/11/','lessons/26/','signs/triangles/','signs/priority/','Theory.pdf'):
+            assert BASE+target in links, (path,target)
+        assert tab.evaluate('document.documentElement.scrollWidth <= innerWidth'), path
+        if path=='guide/':
+            groups=tab.locator('.groups a')
+            assert groups.count()==10
+            for link in groups.all():
+                assert link.locator('img').get_attribute('alt')==''
+                name=link.inner_text().strip()
+                assert name and tab.locator('.groups').get_by_role('link',name=name,exact=True).count()==1, name
+    tab.close()
+
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=CHROMIUM)
+    check_static_entries(browser)
     check_hosted(browser)
     for width in (360,1280):
         tab=browser.new_page(viewport={'width':width,'height':850})
