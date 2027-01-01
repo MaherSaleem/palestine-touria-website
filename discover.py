@@ -63,6 +63,8 @@ def metadata(path,title,desc,refs,kind):
               'image':objects}
     if path:
         schema['isPartOf']={'@type':'WebSite','name':BRAND,'url':BASE}
+    if kind == 'AboutPage':
+        schema['author'] = {'@type':'Person','name':'Maher Khdeir','url':PROFILE}
     if kind == 'LearningResource':
         schema['learningResourceType'] = 'درس مصوّر'
         schema['educationalLevel'] = 'مبتدئ'
@@ -131,6 +133,24 @@ RELATED_IDEAS = {
 }
 
 
+PROFILE = 'https://www.linkedin.com/in/maher-khdeir/'
+
+
+def about():
+    content = f'''<p>هالموقع مبادرة تعليمية مستقلة ومجانية من <bdi lang="en">Maher Khdeir</bdi> لمساعدة اللي بدرسوا لامتحان السياقة النظري للخصوصي في فلسطين.</p>
+<a href="{PROFILE}" rel="noreferrer">حساب <bdi lang="en">Maher Khdeir</bdi> على لينكدإن</a>
+<h2>ليش عملت الموقع؟</h2>
+<p>الفكرة إنّك تفهم ليش الجواب صح، وتعرف تطبّق القاعدة حتى لو تغيّر شكل السؤال. عشان هيك الشرح باللهجة الفلسطينية، ومعه رسومات بتقدر تمشّيها خطوة خطوة.</p>
+<p>مثلًا، تخيّل حالك مكان سائق الخضراء. من أي جهة جاية الزرقاء؟</p>'''
+    content += picture('idea-30-1', '../')
+    content += '''<a href="../lessons/11/#idea-1">شوف كيف بتحدّد اليمين من مقعد السائق</a>
+<h2>من وين المعلومات؟</h2>
+<p>من المراجع اللي اعتمدنا عليها منهاج الخصوصي ومنهاج الشاخصات وقانون المرور الفلسطيني. الموقع مش تابع لوزارة النقل والمواصلات، والأسئلة للتدريب. بتلاقي روابط المصادر بآخر الصفحة.</p>
+<a class="action" href="../guide/">تصفّح الدروس بالصور ←</a>'''
+    write_page('about/', 'عن المشروع', 'تعرّف على هدف موقع تؤوريا الخصوصي في فلسطين، ومين عمله، وكيف بنستخدم الرسومات لشرح قواعد السير.',
+               ['idea-30-1'], content, kind='AboutPage')
+
+
 def guides(data):
     lessons = data['lessons']
     index = '<p>'+SUMMARY+'</p><a class="action" href="../#/intro">ابدأ من المقدّمة ←</a>'
@@ -161,6 +181,7 @@ def guides(data):
         for i in range(start,end):
             index += f'<li><a href="../lessons/{i+1}/">{escape(lessons[i]["title"])}</a></li>'
         index += '</ol>'
+    index += '<p><a href="../about/">عن المشروع ومصادر الشرح</a></p>'
     cover = [k for k in data['lessons'][1]['cards'][0]['refs'] if k.startswith('idea-')]
     assert cover
     write_page('guide/','دروس التؤوريا بالصور والشاخصات','فهرس 36 درس لتعليم السياقة في فلسطين. اختار موضوع، شوف الشاخصات حسب شكلها، وتابع حركة المركبات خطوة خطوة.',
@@ -230,6 +251,7 @@ def publish(data):
     global images
     images = data['images']
     cover = guides(data)
+    about()
     html = Path('dist/index.html').read_text()
     # Verification clients require literal elements even where HTML allows omission.
     html = html.replace('<meta charset=', '<head><meta charset=', 1)
@@ -244,9 +266,14 @@ def publish(data):
 <li>شو بتعني <a href="signs/triangles/">الرموز جوّا مثلّثات التحذير</a>؟</li>
 <li>كيف بتوجّه العجلات عند <a href="lessons/26/#idea-3">الوقوف على منحدر</a>؟</li>
 </ul><a href="Theory.pdf">كتاب الدراسة PDF</a>'''
-    # JS replaces the initial panel. A normal anchor remains available on every route.
+    # JS replaces the initial panel. These links remain on every app route.
+    destinations = [('guide/', 'فهرس الدروس والشاخصات بالصور ←'),
+                    ('practice/', 'نماذج الامتحان ←'), ('about/', 'عن المشروع')]
+    links = ' '.join(f'<a style="display:inline-block;padding:12px;font-weight:700" href="{url}">{label}</a>'
+                     for url,label in destinations)
+    footer = f'<footer style="text-align:center;padding:20px 12px 100px">{links}</footer>'
     html = html.replace('</title>','</title>'+meta,1).replace('<main id="main"></main>',
-        '<main id="main">'+intro+'</main><footer style="text-align:center;padding:20px 12px 100px"><a style="display:inline-block;padding:12px;font-weight:700" href="guide/">فهرس الدروس والشاخصات بالصور ←</a> <a style="display:inline-block;padding:12px;font-weight:700" href="practice/">نماذج الامتحان ←</a></footer>')
+        '<main id="main">'+intro+'</main>'+footer)
     (OUT/'index.html').write_text(html)
     for f in ('400.ttf','700.ttf'):
         shutil.copyfile(Path('assets')/f,OUT/f)
@@ -266,7 +293,7 @@ def publish(data):
             ET.SubElement(img,'image:loc').text = BASE+'images/'+key+'.png'
     ET.indent(sitemap)
     ET.ElementTree(sitemap).write(OUT/'sitemap.xml',encoding='utf-8',xml_declaration=True)
-    assert len(pages)==49 and set(images)==set().union(*pages.values())
+    assert len(pages)==50 and set(images)==set().union(*pages.values())
     prepare(OUT, BASE, pages)
     print(len(pages),'HTML pages,',len(images),'illustrations,',len(data['motion']),'motion transcripts')
 

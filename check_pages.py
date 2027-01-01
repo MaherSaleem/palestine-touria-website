@@ -25,7 +25,7 @@ for name, value in VERIFICATION.items():
 
 locations, images = validate((OUT/'sitemap.xml').read_bytes())
 urls = locations | images
-assert len(set(urls))==358
+assert len(locations)==51 and len(images)==308
 for url in urls:
     assert url.startswith(BASE)
     assert (OUT/url[len(BASE):]/'index.html' if url.endswith('/') else OUT/url[len(BASE):]).stat().st_size
@@ -81,6 +81,8 @@ def check_static_entries(browser):
         for target in ('lessons/11/','lessons/26/','signs/triangles/','signs/priority/','Theory.pdf'):
             assert BASE+target in links, (path,target)
         assert tab.evaluate('document.documentElement.scrollWidth <= innerWidth'), path
+        if path in ('','guide/'):
+            assert BASE+'about/' in links
         if path=='guide/':
             groups=tab.locator('.groups a')
             assert groups.count()==10
@@ -121,6 +123,11 @@ with sync_playwright() as pw:
                 assert len(tab.title()) <= 60, url
                 assert tab.locator('meta[property="og:title"]').get_attribute('content') == tab.title()
                 assert json.loads(tab.locator('script[type="application/ld+json"]').text_content())['name'] == tab.title()
+            if url==BASE+'about/':
+                author=json.loads(tab.locator('script[type="application/ld+json"]').text_content())['author']
+                profile=tab.get_by_role('link',name='حساب Maher Khdeir على لينكدإن')
+                assert author['name']=='Maher Khdeir'
+                assert profile.get_attribute('href')==author['url']=='https://www.linkedin.com/in/maher-khdeir/'
             failures=tab.evaluate('''async () => {
               const errors=[];
               const data=JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
@@ -158,7 +165,7 @@ with sync_playwright() as pw:
             }''')
             if failures:errors.append([url,failures])
             count+=tab.locator('.motion').count()
-            if url.endswith(('/practice/','/lessons/26/','/guide/','/lessons/1/','/lessons/24/','/lessons/2/')):
+            if url.endswith(('/about/','/practice/','/lessons/26/','/guide/','/lessons/1/','/lessons/24/','/lessons/2/')):
                 tab.screenshot(path=f'.qa/reader-{url.split("/")[-2]}-{width}.png')
         for target in targets:
             page_url, anchor=target.split('#')
