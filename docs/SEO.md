@@ -59,3 +59,11 @@ Sampled Google autocomplete with Arabic and Palestine settings (hl=ar, gl=ps) on
 The owner reported a successful smartphone Inspection Tool fetch of the XML at 16:41:40 while Google's sitemap report still showed “Couldn't fetch” and zero discovered pages. These are separate systems. Google reported the home, guide and practice pages indexed. Lesson 11 was unknown. Bing processed 50 URLs without sitemap errors or warnings. Its fresh homepage live test showed no issues. The 50-page scan was still pending. These observations establish neither rankings nor image indexing.
 
 Use `python sitemap_check.py --live` for a read-only delivery check. Both identity and gzip returned the same XML, HEAD returned 200, conditional GET returned 304 and host robots.txt returned 404. All 358 distinct targets responded directly with expected types. No public fetch failure was reproduced. Keep the submitted URL unchanged. Compare Google's next read timestamp and any detailed error with a fresh probe before changing or resubmitting. A successful live check alone cannot diagnose a prior processing failure.
+
+## Owner review on 2027-01-01
+
+Google reported the same three indexed entries. Both lessons 11 and 26, the triangles and priority collections and Theory.pdf were unknown on individual inspection. Sitewide counts were pending. Google still showed a December 31 sitemap read failure. Bing processed 50 URLs successfully. Keep monitoring the next Google read before intervening.
+
+The delayed 24-hour report showed zero web impressions and one mobile image impression in Palestine for practice at position 7, with no clicks. The separate manual image samples found the site for seven of twelve queries. Neither those samples nor zero Bing AI citations through December 31 establish a trend.
+
+Bing scanned 50 pages with zero errors and five warnings. Shorten three repetitive titles while retaining headings. The current homepage passed the owner's live inspection. Guide thumbnails intentionally share the visible group name inside each link. Test those accessible names and keep empty alternatives to avoid reading the label twice.
