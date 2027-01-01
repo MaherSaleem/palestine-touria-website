@@ -85,16 +85,25 @@ def metadata(path,title,desc,refs,kind):
     return head + '<script type="application/ld+json">' + json.dumps(schema,ensure_ascii=False).replace('<',r'\u003c') + '</script>'
 
 
+# Keep descriptive on-page headings while avoiding duplicated search branding.
+SEARCH_TITLES = {
+    'practice/': 'نماذج وأسئلة امتحان التؤوريا الخصوصي في فلسطين',
+    'signs/road/': 'دهان الشارع والرصيف | '+BRAND,
+    'signs/markers/': 'الحواجز والعلامات المساعدة | '+BRAND,
+}
+
+
 def write_page(path,title,desc,refs,content,script='',kind='LearningResource'):
     folder = OUT/path
     folder.mkdir(parents=True,exist_ok=True)
     root = '../'*path.count('/')
     content = content.replace('<img loading="lazy"', '<img loading="eager"', 1)
-    meta = metadata(path,title+' | '+BRAND,desc,refs,kind)
+    page_title = SEARCH_TITLES.get(path, title+' | '+BRAND)
+    meta = metadata(path,page_title,desc,refs,kind)
     (folder/'index.html').write_text(f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)} | {BRAND}</title>{meta}
+<title>{escape(page_title)}</title>{meta}
 <link rel="preload" href="{root}400.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="{root}reader.css"></head>
 <body><header><nav><a href="{root}">{BRAND}</a>

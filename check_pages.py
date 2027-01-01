@@ -117,6 +117,10 @@ with sync_playwright() as pw:
             descriptions.add(desc)
             assert tab.title() and tab.title() not in titles, url
             titles.add(tab.title())
+            if url in {BASE+p for p in ('practice/','signs/road/','signs/markers/')}:
+                assert len(tab.title()) <= 60, url
+                assert tab.locator('meta[property="og:title"]').get_attribute('content') == tab.title()
+                assert json.loads(tab.locator('script[type="application/ld+json"]').text_content())['name'] == tab.title()
             failures=tab.evaluate('''async () => {
               const errors=[];
               const data=JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
