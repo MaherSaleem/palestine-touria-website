@@ -90,6 +90,17 @@ def check_static_entries(browser):
                 assert link.locator('img').get_attribute('alt')==''
                 name=link.inner_text().strip()
                 assert name and tab.locator('.groups').get_by_role('link',name=name,exact=True).count()==1, name
+    # The answer and all qualifications must travel together in plain HTML.
+    for number,terms in {
+        11: ('طريقين معبّدتين','شرطي','إشارة ضوئية','شاخصة','من يمينك','مقعد السائق'),
+        26: ('صفّيت عاليمين','نحو الرصيف بالنزلة','نحو وسط الطريق بالطلعة مع رصيف',
+             'نحو الحافّة بالطلعة بدون رصيف','فرامل الوقوف'),
+    }.items():
+        tab.goto(BASE+f'lessons/{number}/')
+        summary=tab.locator('main > p').first.inner_text()
+        assert all(term in summary for term in terms), summary
+        assert tab.locator('meta[name=description]').get_attribute('content') == summary
+        assert tab.locator('article .steps').count()>0
     tab.close()
 
 
