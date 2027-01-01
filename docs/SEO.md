@@ -67,3 +67,16 @@ Google reported the same three indexed entries. Both lessons 11 and 26, the tria
 The delayed 24-hour report showed zero web impressions and one mobile image impression in Palestine for practice at position 7, with no clicks. The separate manual image samples found the site for seven of twelve queries. Neither those samples nor zero Bing AI citations through December 31 establish a trend.
 
 Bing scanned 50 pages with zero errors and five warnings. Shorten three repetitive titles while retaining headings. The current homepage passed the owner's live inspection. Guide thumbnails intentionally share the visible group name inside each link. Test those accessible names and keep empty alternatives to avoid reading the label twice.
+
+## Reproducible AI visibility checks
+
+Use separate new sessions with web search enabled on ChatGPT, Claude and Gemini. Record the product, date, language, region if known, prompt, cited URLs, and whether the cited text supports the answer. Start with unprompted discovery, before giving a product any domain or URL.
+
+- وين بقدر أدرس تؤوريا الخصوصي في فلسطين بالصور مجاناً؟
+- كيف أفهم أولوية المرور بالمفترقات في فلسطين مع رسومات؟
+- وين ألاقي نماذج امتحان التؤوريا الفلسطيني مع شرح الإجابات؟
+- كيف أوجه العجلات عند الوقوف على منحدر مع رصيف في فلسطين؟
+
+In a separate session give the direct lesson 11 and 26 URLs and ask for a summary with citations. Check that the right-of-way answer retains the intersection conditions and that the parking answer distinguishes uphill, downhill, curb presence and parking brake use. Distinguish a correct paraphrase from a verified citation. A successful direct fetch does not measure discovery.
+
+The January 1 research tool sample returned no project URLs for those prompts. Its direct open tool could not access the entries. These are tool-specific results, not measurements of individual consumer products. Compare against public HTTP delivery and JavaScript-disabled reader tests. Check [OpenAI](https://developers.openai.com/api/docs/bots), [Anthropic](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler) and [Google Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) for platform-specific access guidance.

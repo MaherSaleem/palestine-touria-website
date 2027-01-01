@@ -89,6 +89,8 @@ def metadata(path,title,desc,refs,kind):
 
 # Keep descriptive on-page headings while avoiding duplicated search branding.
 SEARCH_TITLES = {
+    'lessons/11/': 'أولوية المرور في المفترقات | '+BRAND,
+    'lessons/26/': 'اتجاه العجلات عند الوقوف على منحدر | تؤوريا فلسطين',
     'practice/': 'نماذج وأسئلة امتحان التؤوريا الخصوصي في فلسطين',
     'signs/road/': 'دهان الشارع والرصيف | '+BRAND,
     'signs/markers/': 'الحواجز والعلامات المساعدة | '+BRAND,
@@ -209,8 +211,18 @@ def guides(data):
     for number,lesson in enumerate(lessons,1):
         cards = lesson['cards']
         names = '، '.join(c['label'] for c in cards)
-        desc = lesson.get('intro') or 'شرح بالصور في درس «'+lesson['title']+'» يشمل '+names+'.'
+        intro = lesson.get('intro')
+        # Put the conditions before the illustration, even without a player.
+        if number == 11:
+            intro = ('بمفترق بين طريقين معبّدتين، إذا ما في شرطي أو إشارة ضوئية أو شاخصة بتنظّم الأولوية، '
+                    'أعطِ حق الأولوية للي جاي من يمينك. حدّد يمينك من مقعد السائق.')
+        elif number == 26:
+            intro = ('إذا صفّيت عاليمين، وجّه العجلات الأمامية نحو الرصيف بالنزلة، ونحو وسط الطريق بالطلعة مع رصيف، '
+                    'ونحو الحافّة بالطلعة بدون رصيف. فعّل فرامل الوقوف بكل حالة.')
+        desc = intro or 'شرح بالصور في درس «'+lesson['title']+'» يشمل '+names+'.'
         body = f'<p>{escape(desc)}</p><a class="action" href="../../#/study/{number}/1">افتح الدرس مع الأسئلة ←</a>'
+        if number == 11:
+            body += '<p>الطريق المعبّدة يعني طريق مجهّزة للسير، زيّ الطريق المزفّتة.</p>'
         body += '<ol>'+''.join(f'<li><a href="#idea-{j}">{escape(c["name"])}</a></li>' for j,c in enumerate(cards,1))+'</ol>'
         refs, timelines = [], {}
         for j,card in enumerate(cards,1):
@@ -236,12 +248,13 @@ def guides(data):
 <a href="https://maqam.najah.edu/legislation/79/">قانون المرور، المادة 1</a>،
 والشاخصتين 329 و330 في <a href="https://roknramalha.com/file/palestine-traffic-signs-ministry.pdf#page=18">منهاج الشاخصات، ص 18</a>.</p>'''
         title = {11:'أولوية المرور في المفترقات — مين بمرّ أوّل؟',
-                 23:'شو الفرق بين الوقوف والتوقّف؟'}.get(number,lesson['title'])
+                 23:'شو الفرق بين الوقوف والتوقّف؟',
+                 26:'الوقوف على منحدر — لوين بتلفّ العجلات؟'}.get(number,lesson['title'])
         body += '<nav><a href="../../practice/">تدرّب على أسئلة التؤوريا</a>'
         if number > 1:
             body += f'<a href="../{number-1}/">الدرس السابق — {escape(lessons[number-2]["title"])}</a>'
         body += '</nav>'
-        if not lesson.get('intro') and len(desc)>155:
+        if not intro and len(desc)>155:
             desc = 'درس مصوّر عن '+lesson['title']+'، من أمثلته '+cards[0]['name']+' و'+cards[1]['name']+'.'
         write_page(f'lessons/{number}/',title,desc,refs,body,script)
     return cover
