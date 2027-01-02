@@ -136,7 +136,9 @@ with sync_playwright() as pw:
                 assert json.loads(tab.locator('script[type="application/ld+json"]').text_content())['name'] == tab.title()
             if url==BASE+'about/':
                 author=json.loads(tab.locator('script[type="application/ld+json"]').text_content())['author']
-                profile=tab.get_by_role('link',name='حساب Maher Khdeir على لينكدإن')
+                profile=tab.get_by_role('link',name='لينكدإن',exact=True)
+                assert tab.locator('main bdi').inner_text()==author['name']
+                assert not tab.locator('main figure, main h2').count()
                 assert author['name']=='Maher Khdeir'
                 assert profile.get_attribute('href')==author['url']=='https://www.linkedin.com/in/maher-khdeir/'
             failures=tab.evaluate('''async () => {
@@ -144,8 +146,10 @@ with sync_playwright() as pw:
               const data=JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
               if (data.url!==location.href || document.querySelector('link[rel=canonical]').href!==location.href) errors.push('metadata')
               if(document.querySelectorAll('h1').length!==1)errors.push('heading')
-              if(!document.querySelector('meta[property="og:image"]') || !data.image.length)errors.push('preview')
-              if(data.isPartOf){
+              if(data['@type']==='AboutPage'){
+                if(data.image || document.images.length)errors.push('unexpected about image')
+              }else if(!document.querySelector('meta[property="og:image"]') || !data.image.length)errors.push('preview')
+              if(data.isPartOf && data.image){
                 for(const item of data.image){
                   const img=Array.from(document.images).find(im=>im.src===item.contentUrl)
                   if(!img || !item.caption || item['@type']!=='ImageObject') errors.push('image schema')

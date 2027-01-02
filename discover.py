@@ -64,6 +64,7 @@ def metadata(path,title,desc,refs,kind):
     if path:
         schema['isPartOf']={'@type':'WebSite','name':BRAND,'url':BASE}
     if kind == 'AboutPage':
+        schema.pop('image')
         schema['author'] = {'@type':'Person','name':'Maher Khdeir','url':PROFILE}
     if kind == 'LearningResource':
         schema['learningResourceType'] = 'درس مصوّر'
@@ -76,6 +77,8 @@ def metadata(path,title,desc,refs,kind):
             'og:description':desc,'og:url':url,'twitter:card':'summary_large_image'}
     if not path:
         tags.update(VERIFICATION)
+    if not preview:
+        tags['twitter:card'] = 'summary'
     if preview:
         tags.update({'og:image:width':str(preview['width']), 'og:image:height':str(preview['height']),
                      'twitter:image':preview['contentUrl'], 'twitter:image:alt':preview['caption']})
@@ -104,6 +107,15 @@ def write_page(path,title,desc,refs,content,script='',kind='LearningResource'):
     content = content.replace('<img loading="lazy"', '<img loading="eager"', 1)
     page_title = SEARCH_TITLES.get(path, title+' | '+BRAND)
     meta = metadata(path,page_title,desc,refs,kind)
+    if kind == 'AboutPage':
+        footer = f'<footer><a href="{root}#/references">مراجع الموقع</a></footer>'
+    else:
+        footer = f'''<footer>مادة تدريبية مستقلة لرخصة الخصوصي في فلسطين. راجع النصوص الأصلية عند اختلاف المصادر.
+<nav><a href="https://al-shawa.ps/Content/subject9.pdf">منهاج الخصوصي 2015</a>
+<a href="https://roknramalha.com/file/palestine-traffic-signs-ministry.pdf">منهاج الشاخصات 2022</a>
+<a href="https://maqam.najah.edu/legislation/79/">قانون المرور</a>
+<a href="https://maqam.najah.edu/legislation/784/">اللائحة التنفيذية</a>
+<a href="{root}#/references">كل المراجع</a><a href="{root}Theory.pdf">كتاب الدراسة PDF</a></nav></footer>'''
     (folder/'index.html').write_text(f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -113,12 +125,7 @@ def write_page(path,title,desc,refs,content,script='',kind='LearningResource'):
 <body><header><nav><a href="{root}">{BRAND}</a>
 <a href="{root}guide/">فهرس الدروس والصور</a></nav></header>
 <main><h1>{escape(title)}</h1>{content}</main>
-<footer>مادة تدريبية مستقلة لرخصة الخصوصي في فلسطين. راجع النصوص الأصلية عند اختلاف المصادر.
-<nav><a href="https://al-shawa.ps/Content/subject9.pdf">منهاج الخصوصي 2015</a>
-<a href="https://roknramalha.com/file/palestine-traffic-signs-ministry.pdf">منهاج الشاخصات 2022</a>
-<a href="https://maqam.najah.edu/legislation/79/">قانون المرور</a>
-<a href="https://maqam.najah.edu/legislation/784/">اللائحة التنفيذية</a>
-<a href="{root}#/references">كل المراجع</a><a href="{root}Theory.pdf">كتاب الدراسة PDF</a></nav></footer>
+{footer}
 {script}</body></html>''')
 
 
@@ -139,18 +146,10 @@ PROFILE = 'https://www.linkedin.com/in/maher-khdeir/'
 
 
 def about():
-    content = f'''<p>هالموقع مبادرة تعليمية مستقلة ومجانية من <bdi lang="en">Maher Khdeir</bdi> لمساعدة اللي بدرسوا لامتحان السياقة النظري للخصوصي في فلسطين.</p>
-<a href="{PROFILE}" rel="noreferrer">حساب <bdi lang="en">Maher Khdeir</bdi> على لينكدإن</a>
-<h2>ليش عملت الموقع؟</h2>
-<p>الفكرة إنّك تفهم ليش الجواب صح، وتعرف تطبّق القاعدة حتى لو تغيّر شكل السؤال. عشان هيك الشرح باللهجة الفلسطينية، ومعه رسومات بتقدر تمشّيها خطوة خطوة.</p>
-<p>مثلًا، تخيّل حالك مكان سائق الخضراء. من أي جهة جاية الزرقاء؟</p>'''
-    content += picture('idea-30-1', '../')
-    content += '''<a href="../lessons/11/#idea-1">شوف كيف بتحدّد اليمين من مقعد السائق</a>
-<h2>من وين المعلومات؟</h2>
-<p>من المراجع اللي اعتمدنا عليها منهاج الخصوصي ومنهاج الشاخصات وقانون المرور الفلسطيني. الموقع مش تابع لوزارة النقل والمواصلات، والأسئلة للتدريب. بتلاقي روابط المصادر بآخر الصفحة.</p>
-<a class="action" href="../guide/">تصفّح الدروس بالصور ←</a>'''
-    write_page('about/', 'عن المشروع', 'تعرّف على هدف موقع تؤوريا الخصوصي في فلسطين، ومين عمله، وكيف بنستخدم الرسومات لشرح قواعد السير.',
-               ['idea-30-1'], content, kind='AboutPage')
+    desc = 'موقع مجاني ومستقل للتحضير لامتحان التؤوريا الخصوصي في فلسطين.'
+    content = (f'<p>{desc}</p><p>إعداد وتطوير <bdi lang="en">Maher Khdeir</bdi>'
+               f' · <a href="{PROFILE}" rel="noreferrer">لينكدإن</a></p>')
+    write_page('about/', 'عن المشروع', desc, [], content, kind='AboutPage')
 
 
 def guides(data):
