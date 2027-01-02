@@ -35,9 +35,10 @@ function startAtlas(path,q){
 }
 function dispatch(path,q,h){
  let routes=new Map([
-  ['',home],['review',()=>reviewHub(q)],['scenes',()=>pictureIndex(q)],['review/saved',savedPage],['review/ideas',ideasPage],['review/final',revisionIndex],['review/final/again',()=>revisionIndex(true)],['intro',intro],['glossary',()=>dictionary(!!h.from,q)],['signs/compare',compareSigns],
-  ['exam',practice],['exam/models',modelList],['references',refs],['references/frequency',()=>refs(true)],['turns',turns],
-  ['numbers',digits],['extra',detailsPage],['compare',comparePage],['exam/mistakes',()=>{if(st.wrong.length||st.shortRun?.reviewing){redirect('exam');return practice()}mistakes()}]
+  ['',home],['review',()=>reviewHub(q)],['review/quick',quickPracticeHub],['scenes',()=>pictureIndex(q)],['review/saved',savedPage],['review/ideas',ideasPage],['review/final',revisionIndex],['review/final/again',()=>revisionIndex(true)],['intro',intro],['glossary',()=>dictionary(!!h.from,q)],['signs/compare',compareSigns],
+  ['exam',practice],['exam/models',modelList],['exam/history',examHistory],
+  ['exam/setup/guided',()=>examSetup(true,h.examDraft)],['exam/setup/mock',()=>examSetup(false,h.examDraft)],['references',refs],['references/frequency',()=>refs(true)],['turns',turns],
+  ['numbers',digits],['extra',detailsPage],['compare',comparePage],['exam/mistakes',()=>{if(st.wrong.length||st.shortRun?.reviewing){redirect('review');return reviewHub()}mistakes()}]
  ])
  if(routes.has(path))return routes.get(path)()
  const model=path.match(/^exam\/models\/([1-9]\d?)$/)
@@ -158,7 +159,7 @@ document.addEventListener('click',e=>{
  let a=e.target.closest('a[data-route]')
  if(!a||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button!==0)return
  e.preventDefault()
- if(a.closest('.reviewNav')&&history.state?.backToSearch&&a.hash==='#/review'){
+ if(a.closest('.reviewNav')&&(history.state?.backToSearch||history.state?.backToReview)&&a.hash==='#/review'){
   history.back()
   return
  }
@@ -170,7 +171,7 @@ document.addEventListener('click',e=>{
  if(a.closest('dialog[data-layer]'))history.replaceState({},'',a.href)
  else {
   history.replaceState({...history.state,y:scrollY},'')
-  history.pushState({backToSearch:!!a.closest('#reviewMatches'),backToScore:!!a.closest('.examResult'),backToCompare:!!a.closest('#compareContent,#reviewMatches')},'',a.href)
+  history.pushState({fromExam:!!a.closest('.examExtras'),backToReview:!!a.closest('#reviewMenu'),backToSearch:!!a.closest('#reviewMatches'),backToScore:!!a.closest('.examResult'),backToCompare:!!a.closest('#compareContent,#reviewMatches')},'',a.href)
  }
  readRoute()
 })
@@ -178,12 +179,14 @@ readRoute()
 
 function reviewNavigation(){
  const [path]=parseRoute(location.hash)
- if(!/^(?:glossary|compare|numbers|signs|turns|scenes|extra|references|review\/(?:final|saved|ideas))(?:\/|$)/.test(path))return
+ if(!/^(?:glossary|compare|numbers|signs|turns|scenes|extra|references|review\/(?:final|saved|ideas|quick))(?:\/|$)/.test(path))return
  const words=path==='compare/words'
  const target=words?'#wordList .difference':'#jump0 .compare'
  const what=words?'مقارنة':'جدول'
  const jump=path==='review/ideas'?ideaJumpMenu():words||path==='compare/numbers'||path==='compare'?`<select aria-label="انتقل إلى ${what}" onchange="if(this.value){document.querySelectorAll('${target}')[+this.value-1].scrollIntoView();this.value=''}">
  <option value="">اختار ${what}</option>${map(words?pairOrder.map(id=>groups[id]):clusters,([name],i)=>`<option value="${i+1}">${i+1} — ${name}</option>`)}</select>`:''
+ const fromExam=path==='review/quick'&&history.state?.fromExam
+ const parent=path.match(/^review\/final\/\d+/)?`<a data-route href="#/review/final${path.endsWith('/again')?'/again':''}">${path.endsWith('/again')?'المعلّمة':'كل الأجزاء'}</a>`:''
  $('main').insertAdjacentHTML('afterbegin',`<div class="reviewNav">
- <a data-route href="#/review">رجوع للمراجعة</a>${jump}<button class="up" onclick="window.scrollTo(0,0)" aria-label="أعلى الصفحة">↑</button></div>`)
+ <a data-route href="#/${fromExam?'exam':'review'}" aria-label="${fromExam?'رجوع للامتحانات':'رجوع للمراجعة'}">${backIcon} ${fromExam?'الامتحانات':'المراجعة'}</a>${parent}${jump}<button class="up" onclick="window.scrollTo(0,0)" aria-label="أعلى الصفحة">↑</button></div>`)
 }

@@ -35,3 +35,8 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:7px;text-
 :focus-visible{outline:3px solid #005bb5;outline-offset:3px}
 @media(max-width:520px){.groups,.signs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.groups a,.signs figure{padding:12px 8px}.driveTools button{padding:10px 12px;font-size:16px}}
 @media(max-width:540px){header nav{flex-direction:column;align-items:flex-start}}
+.guideTrail{display:flex;gap:9px;align-items:center;max-width:100%;font-size:15px}
+.guideTrail a:first-child{flex-shrink:0}
+.guideTrail a{min-height:44px}
+.guideTrail span{font:24px Arial}
+h2[id]{scroll-margin-top:12px}

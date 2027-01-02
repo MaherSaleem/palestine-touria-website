@@ -4,15 +4,16 @@ st.trials??={}
 let reader=null,activeTest=null
 const junctionTerms=()=>[4,0,5].map(i=>gloss[0][1][i])
 function intro(){
+ const nextLesson=lessonAfterIntro()
  visit('intro','مقدّمة — كيف تقرأ رسمة الطريق؟')
  show(0,`<div class="focus learn">
- <small>قبل الدرس الأول</small><h1>مقدّمة — كيف تقرأ رسمة الطريق؟</h1>
+ ${backButton('الدروس','home()')}<h1>مقدّمة — كيف تقرأ رسمة الطريق؟</h1>
  <p>تخيّل إنّك بتسوق. أول إشي حدّد وين سيارتك على الطريق. ولما توصل لمفترق، شوف مين إله يمرّ بالأوّل.</p>
  <div class="card"><h2>شو الفرق بين الطريق والشارع والمسلك؟</h2>${guide()}
  <div class="difference tryPanel">${tryHeading('سؤال سريع')}<p>الرصيف المخصّص للمشاة جزء من شو؟</p>
  <div class="tabs">${map(words,(w,i)=>btn(w,'checkDiff(this,0,'+i+')'))}</div><div class="feedback" role="status"></div></div></div>
  <h2>وصلت لمفترق، مين بمرّ بالأوّل؟</h2><p>تخيّل إنّك وصلت لمفترق وعندك شاخصة «أعطِ حق الأولوية». إذا في سيارة بتقطع طريقك وإلها الأولوية، بتخلّيها تمرّ قبلك.</p><div class="card">${terms(junctionTerms())}</div>
- <div class="introGo">${btn(st.started?'كمّل دراستك ←':'ابدأ درس الشاخصات ←','beginLessons()','primary wide')}</div></div>`)
+ <div class="introGo">${btn(nextLesson==null?'ارجع للدروس':lessonStep(nextLesson).label+' ←','beginLessons()','primary wide')}</div></div>`)
 }
 // Internal artwork keys do not correspond to the printed sign numbers.
 const signCitations={
@@ -188,14 +189,14 @@ function lesson(i,j=0,offset=0){
  if(tracking){ownPlace();save()}
  show(0,`<div class="focus learn readingLesson">
  <div id="ideaNotice" role="status"></div>
- <header class="lessonHead"><small>${chapter(i)}</small><h1>${title}</h1>
- <p>${opening[i+1]||'اقرأ من فوق لتحت. من قائمة «فكرة» بتقدر تنتقل لأي جزء من الدرس.'}</p></header>
- <div class="readBar"><div class="row">${history.state?.backToScore?btn('للنتيجة','history.back()','backPlan'):history.state?.backToCompare?btn('للمقارنة','history.back()','backPlan'):btn('خطّتي','home()','backPlan')}<label class="topicJump"><span id="readCount">فكرة ${j+1} من ${total}</span><select id="ideaJump" aria-label="انتقل إلى فكرة في الدرس">${map(items,(x,k)=>`<option value="${k}">${k+1} — ${x[0]}</option>`)}</select></label>
- ${btn(inProgress?'كمّل الاختبار':'اختبار الدرس ←','beginTest('+i+')','quizJump')}</div>
+ <header class="lessonHead"><small>${lessonLocation(i)}</small><h1>${title}</h1>
+ ${opening[i+1]?'<p>'+opening[i+1]+'</p>':''}</header>
+ <div class="readBar"><div class="row">${history.state?.backToScore?backButton('النتيجة','history.back()','backPlan'):history.state?.backToSearch?backButton('نتائج البحث','history.back()','backPlan'):history.state?.backToCompare?backButton('المقارنة','history.back()','backPlan'):backButton('الدروس','home()','backPlan')}<label class="topicJump"><span>عناوين الدرس <span id="readCount">${j+1} من ${total}</span></span><select id="ideaJump" aria-label="عناوين الدرس">${map(items,(x,k)=>`<option value="${k}">${k+1} — ${x[0]}</option>`)}</select></label>
+ ${btn(inProgress?'كمّل الاختبار':'اختبار الدرس','beginTest('+i+')','quizJump')}</div>
  <div class="readingTrack"><i id="readProgress"></i></div></div>
  ${map(items,(_,index)=>readingCard(i,index))}
  <div class="card startTest"><h2>${inProgress?'كمّل اختبار الدرس':'اختبار الدرس'}</h2>
- <p>${inProgress?'إجاباتك محفوظة. كمّل من آخر سؤال.':total===2?'الاختبار اختياري. جاوب عشان تتأكّد من فهمك.':'جرّب تحلّ لحالك. بعد كل جواب بتشوف التصحيح والسبب.'}</p>
+ <p>${inProgress?'إجاباتك محفوظة. كمّل من آخر سؤال.':total===2?'الاختبار اختياري. بتقدر تسجّل إنّك قرأت الدرس وتكمّل.':'جاوب على كل الأسئلة عشان تخلّص الدرس. بعد كل جواب بتشوف التصحيح والسبب.'}</p>
  ${btn(inProgress?'كمّل اختبار الدرس ←':'ابدأ الاختبار — '+quizCount(numQuestions),'beginTest('+i+')','primary wide')}
  ${total===2?btn('قرأت الدرس، كمّل','finishReading('+i+')','textAction wide'):''}</div></div>`)
  diagramSizes(document.querySelector('.learn'))
@@ -239,7 +240,7 @@ function lesson(i,j=0,offset=0){
   }
   barEl.querySelector('.quizJump').classList.toggle('quiet',!inProgress&&idx<total-1)
   $('ideaJump').value=String(idx)
-  $('readCount').textContent='فكرة '+(idx+1)+' من '+total
+  $('readCount').textContent=(idx+1)+' من '+total
   $('readProgress').style.width=((idx+1)/total*100)+'%'
   if(!reading&&history.state?.manualRead){
    st.places??={}
@@ -369,8 +370,13 @@ function studyResult(t){
  ${readAgain?btn('ارجع لشرح الدرس ←','lesson('+i+')','primary wide'):''}
  ${readAgain&&!again?'':again?btn('راجع أخطاءك ('+remaining+') ←','retryStudy()',readAgain?'soft wide':'primary wide'):btn(next.label+' ←',next.fn,'primary wide')}
  ${i==='daily'&&!remaining&&due().length?btn('جولة إضافية اختيارية ('+due().length+')','daily(true)','textAction wide'):''}
- ${again?btn('كمّل وراجع بعدين',next.fn,'wide'):btn('ارجع لخطّتي','home()','wide')}</div>`)
+ ${again?btn('كمّل وراجع بعدين',next.fn,'wide'):backButton('الدروس','home()','wide')}</div>`)
 }
+function lessonLocation(i){
+ const [, ,name]=phases.find(([a,b])=>i>=a&&i<b)
+ return name+' — الدرس '+(i+1)+' من '+units.length
+}
+// Keep the numbered chapters in the printed book and its index.
 function chapter(i){
  let c=phases.findIndex(([a,b])=>i>=a&&i<b)
  let [a,b,name]=phases[c]

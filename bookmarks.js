@@ -49,7 +49,7 @@ function savedAccess(){
 }
 function savedActions(){
  const n=savedIds().length
- if(!n)return '<p>وقت تحلّ سؤال وبدّك ترجعله، اضغط «احفظ السؤال». بتلاقيه هون حتى لو جاوبته صح.</p>'+btn('ارجع للمراجعة','reviewHub()','textAction')
+ if(!n)return '<p>وقت تحلّ سؤال وبدّك ترجعله، اضغط «احفظ السؤال». بتلاقيه هون حتى لو جاوبته صح.</p>'
  return btn('حلّ أسئلتي المحفوظة ('+Math.min(n,5)+') ←','savedDrill()','primary wide')+
  (n>5?'<small>كل جولة فيها 5 أسئلة. وبتقدر تختار أي سؤال من القائمة.</small>':'')
 }
@@ -64,13 +64,13 @@ function savedDrill(id){
 function saveRow(x,i,inResult=false){
  return `<article class="card storedItem"><div class="row"><small>السؤال ${i+1}</small>${bookmarkButton(x.id)}</div>
  ${questionArt(x)}<b>${x.q[3]}</b>
- ${inResult?'':btn('حلّ هالسؤال ←','savedDrill('+x.id+')','textAction')}
+ ${inResult?'':btn('حلّ هالسؤال','savedDrill('+x.id+')','textAction')}
  </article>`
 }
 function savedPage(){
  visit('review/saved','أسئلتي المحفوظة')
  show(1,`<div class="focus"><h1>أسئلتي المحفوظة (<span id="savedTotal">${savedIds().length}</span>)</h1>
- <p>بتضلّ محفوظة بهالمتصفّح حتى لو جاوبت صح. اضغط «إزالة» لما تخلص منها.</p>
+ <p>بتضلّ محفوظة بهالمتصفّح حتى لو جاوبت صح. اضغط «إلغاء الحفظ» عشان تشيل السؤال من القائمة.</p>
  <div id="savedActions">${savedActions()}</div>
  <div id="saveNotice" role="status"></div>
  <div class="savedList">${map(savedIds(),(id,i)=>saveRow(savedItem(id),i))}</div></div>`)
@@ -95,7 +95,7 @@ function ideaButton(key,onShelf){
 function syncIdeaButtons(){
  for(const b of document.querySelectorAll('.saveIdea')){
   const key=b.dataset.idea,active=st.ideaKeys?.includes(key)||false
-  const action=active?'إزالة من المحفوظات':'احفظ الفكرة'
+  const action=active?'إزالة من المحفوظات':'احفظ الشرح'
   b.setAttribute('aria-pressed',String(active))
   b.setAttribute('aria-label',action+' — '+ideaByKey.get(key).title)
   b.title=action
@@ -125,22 +125,22 @@ function toggleIdea(b){
  const message=$('ideaNotice')
  if(!message)return
  clearTimeout(ideaMessageTimer)
- message.textContent=adding?(mem?'انحفظت مؤقّتًا لحدّ ما تسكّر الصفحة.':'انحفظت في «المراجعة» ← «أفكاري المحفوظة»'):'انشالت من أفكاري المحفوظة'
+ message.textContent=adding?(mem?'انحفظ الشرح مؤقّتًا لحدّ ما تسكّر الصفحة.':'انحفظ الشرح في «المراجعة» ← «الشروحات المحفوظة»'):'انشال من الشروحات المحفوظة'
  ideaMessageTimer=setTimeout(()=>message.textContent='',3000)
 }
 function ideaOptions(){
- return '<option value="">اختار فكرة</option>'+map(savedIdeas(),x=>`<option value="${x.key}">درس ${x.i+1} — ${x.title}</option>`)
+ return '<option value="">اختار شرح</option>'+map(savedIdeas(),x=>`<option value="${x.key}">درس ${x.i+1} — ${x.title}</option>`)
 }
 function ideaJumpMenu(){
- return `<select id="ideaMenu" ${savedIdeas().length<2?'hidden':''} aria-label="انتقل لفكرة محفوظة" onchange="if(this.value){$('entry-'+this.value).scrollIntoView();this.value=''}">${ideaOptions()}</select>`
+ return `<select id="ideaMenu" ${savedIdeas().length<2?'hidden':''} aria-label="انتقل لشرح محفوظ" onchange="if(this.value){$('entry-'+this.value).scrollIntoView();this.value=''}">${ideaOptions()}</select>`
 }
 function ideasPage(){
- visit('review/ideas','أفكاري المحفوظة')
+ visit('review/ideas','الشروحات المحفوظة')
  const ideas=savedIdeas()
  show(1,`<div class="focus learn readingLesson ideaShelf">
- <h1>أفكاري المحفوظة (<span id="ideaCount">${ideas.length}</span>)</h1>
- <div id="emptyIdeas" ${ideas.length?'hidden':''}><p>لسّه ما حفظت أيّ فكرة. اضغط على رمز الحفظ ${bookmarkIcon} جنب عنوان الفكرة بالدرس، وبتلاقيها هون مع الرسم والشرح.</p>
- <a data-route href="#/" class="lessonLink">افتح خطّة الدراسة ←</a></div>
+ <h1>الشروحات المحفوظة (<span id="ideaCount">${ideas.length}</span>)</h1>
+ <div id="emptyIdeas" ${ideas.length?'hidden':''}><p>لسّه ما حفظت أيّ شرح. اضغط على رمز الحفظ ${bookmarkIcon} جنب العنوان بالدرس، وبتلاقي الشرح هون مع الرسمة.</p>
+ <a data-route href="#/" class="lessonLink">افتح الدروس</a></div>
  <div class="ideaEntries">${map(ideas,({i,j,title,key})=>`<section class="ideaEntry" id="entry-${key}">
  <div class="undoBar"><span>انشالت «${title}»</span><button type="button" class="undoIdea soft" data-idea="${key}" onclick="toggleIdea(this)">تراجع</button></div>
  <a class="ideaLesson" href="#/${lessonPath(i,0)}" data-route>الدرس ${i+1} — ${units[i][0]} ←</a>

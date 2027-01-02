@@ -44,7 +44,7 @@ with sync_playwright() as pw:
    e('q=>reviewHub(q)',q)
    assert p.locator('#reviewMatches a').first.get_attribute('href')=='#/study/'+lesson
   p.locator('#reviewMatches .lessonLink').click()
-  assert 'للمقارنة' in p.locator('.backPlan').inner_text()
+  assert 'نتائج البحث' in p.locator('.backPlan').inner_text()
   p.locator('.backPlan').click()
   p.locator('#reviewMatches .lessonLink').wait_for()
   e('comparePage(1)')
@@ -73,7 +73,7 @@ with sync_playwright() as pw:
   p.go_back()
   p.locator('dialog[open]').wait_for(state='detached')
   assert p.locator('.signContrast').is_visible()
-  e('finish();exam(false,false,2);run.ans.fill(1);finish();modelList()')
+  e('finish();exam(false,false,2);run.ans.fill(1);finish();examHistory()')
   p.locator('.modelReview').click()
   assert e('run.model===2&&run.n===0')
   p.close()

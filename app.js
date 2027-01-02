@@ -39,7 +39,10 @@ addEventListener('storage',e=>{if(e.key===storageKey)syncProgress()})
 addEventListener('pageshow',syncProgress)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncProgress()})
 const btn=(s,fn,c='soft')=>`<button class="${c}" onclick="${fn}">${s}</button>`,bar=(v,t)=>`<div class="bar"><i style="width:${v/t*100}%"></i></div>`
-const tabs=['خطّتي','الشاخصات','المراجعة','امتحان']
+// Back points to the right in the RTL interface. The visible destination names the button.
+const backIcon='<svg class="backIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>'
+const backButton=(label,action,extra='')=>btn(backIcon+label,action,'backControl '+extra)
+const tabs=['الدروس','الشاخصات','المراجعة','الامتحانات']
 function show(t,h){stopThumbs();stopReading();haltDrive();clearInterval(timer);tab=t;t=t===3?3:t===0?0:t===2?1:2;$('nav').innerHTML=map(tabs,(s,i)=>`<a href="#/${tabRoutes[i]}" data-route class="${t===i?'on':''}" ${t===i?'aria-current="page"':''}>${s}</a>`);$('main').innerHTML=h;renderTimerNotice();reviewNavigation();simplifyView();window.scrollTo(0,0)}
 const mark=i=>`<span class="badge">تكرار ${num(scores[i].s)} من 3</span>`
 const norm=t=>t.replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه')
@@ -131,7 +134,7 @@ function highlightTerms(t){
 function zoom(k,title){let d=document.createElement('dialog');d.setAttribute('aria-label',title||'تفاصيل الشاخصة');d.style='width:min(600px,96%);border:0;border-radius:20px';d.innerHTML='<div class="stage">'+art(k)+'</div>'+btn('إغلاق','this.parentNode.close()','soft wide');if(title){let h=document.createElement('h3');h.textContent=title;d.prepend(h)}document.body.append(d);d.onclose=()=>d.remove();d.showModal();return d}
 function dictionary(back=false,query='',section=0){
 visit('glossary'+querySuffix(query),'المصطلحات',false,{from:back?location.hash:null})
-show(1,`<div class="focus"><div class="row"><h2>المصطلحات</h2>${back?btn('رجوع للدرس','restore()'):btn('مقدّمة مصوّرة','intro()')}</div><p>مرّر لتشوف كل الكلمات، أو ابحث عن كلمة. اضغط على اسم المصطلح أو رسمته عشان تشوف الشرح بحجم أكبر.</p><input type="search" placeholder="ابحث عن مصطلح مثل مسلك أو فرملة" id="findTerm" oninput="search(this.value);setFilter(this.value,'glossary')" aria-label="ابحث عن مصطلح"><select id="jumpTerm" aria-label="انتقل لمجموعة مصطلحات" onchange="if(this.value)chooseGlossary(+this.value,true)"><option value="">انتقل لمجموعة مصطلحات</option>${map(gloss,([name],i)=>`<option value="${i+1}">${name}</option>`)}</select><a class="textAction wide" data-route href="#/compare/words">مصطلحات متشابهة ←</a><div id="terms"></div></div>`);$('findTerm').value=query;search(query,section)
+show(1,`<div class="focus"><div class="row"><h1>المصطلحات</h1>${back?backButton('الدرس','restore()'):btn('مقدّمة مصوّرة','intro()')}</div><p>مرّر لتشوف كل الكلمات، أو ابحث عن كلمة. اضغط على اسم المصطلح أو رسمته عشان تشوف الشرح بحجم أكبر.</p><input type="search" placeholder="ابحث عن مصطلح مثل مسلك أو فرملة" id="findTerm" oninput="search(this.value);setFilter(this.value,'glossary')" aria-label="ابحث عن مصطلح"><select id="jumpTerm" aria-label="انتقل لمجموعة مصطلحات" onchange="if(this.value)chooseGlossary(+this.value,true)"><option value="">انتقل لمجموعة مصطلحات</option>${map(gloss,([name],i)=>`<option value="${i+1}">${name}</option>`)}</select><a class="textAction wide" data-route href="#/compare/words">مصطلحات متشابهة ←</a><div id="terms"></div></div>`);$('findTerm').value=query;search(query,section)
 if(section)$('termGroup'+section)?.scrollIntoView()}
 function restore(){if(history.state?.from)history.back();else home()}
 function chooseGlossary(i,jump=false){
@@ -210,32 +213,6 @@ for(let session of [st.open,st.shortRun,st.lastResult,...st.history,...Object.va
 }
 function fromId(id){return id<all.length?all[id]:signItem(id-all.length+1)}
 function testSigns(c){start(shuffle(groupSigns(c)).slice(0,10).map(x=>signItem(x.k)),'اختبار الشاخصات')}
-function practice(model=0){
- expirePending()
- visit(model?'exam/models/'+model:'exam',model?modelLabel(model):'امتحان')
- show(3,`<div class="focus practiceMenu"><h1>الامتحانات</h1>${examModes(model)}
-${st.expired&&st.history[0]?.uid===st.expired?'<div class="note">انتهى وقت المحاكاة. '+btn('شوف النتيجة','review(0)','primary wide')+'</div>':''}
-${[st.open,st.shortRun].map((x,i)=>x&&!x.end?'<div class="note">'+(x.model?modelLabel(x.model):x.exam&&x.guided?'اختبار مع تصحيح فوري':x.title)+' — سؤال '+(x.pos+1)+' من '+x.items.length+' '+btn(i?'كمّل الاختبار القصير':x.guided?'كمّل الاختبار':'كمّل الامتحان',i?'resume(true)':'resume()',i||st.expired?'textAction':'primary wide')+'</div>':'').join('')}
-<div class="card examSetup" data-model="${model}"><h2>${model?modelLabel(model):'امتحان خصوصي'} — 30 سؤال</h2>
-${model?modelInfo(model)+'<a class="switchModel" href="#/exam/models" data-route>اختار نموذج ثاني ←</a>':'<small>أسئلة بتتغيّر كل مرّة. عشان ترجع لنفس الأسئلة، اختار «نماذج مرقّمة».</small>'}
-<fieldset><legend>متى بدّك تعرف الجواب الصح؟</legend>
-<label><input type="radio" name="mode" value="exam" checked onchange="setupMode(false)"><span>محاكاة الامتحان<small>التصحيح بعد التسليم. بتقدر تغيّر أي جواب قبل التسليم. علامتك بتنحسب ضمن هدف الجاهزية.</small></span></label>
-<label><input type="radio" name="mode" value="guided" id="instant" onchange="setupMode(true)"><span>اختبار مع تصحيح فوري<small>بتشوف الجواب والسبب فورًا. ما بتقدر تغيّر اختيارك. هالاختبار ما بأثّر على الجاهزية.</small></span></label>
-</fieldset>
-<div class="row" id="timeBox"><label for="limit">مدّة المحاكاة</label><select id="limit" onchange="timerHint()"><option value="0">بدون مؤقّت</option><option value="30">30 دقيقة</option><option value="40">40 دقيقة</option></select></div>
-<small id="timerHint" hidden>المؤقّت بيضلّ شغّال حتى لو طلعت. بانتهاء الوقت بنسلّم تلقائيًا، وكل سؤال فاضي علامته صفر وما بنضيفه لأخطائك. أقلّ من 28 برجع سلسلة الجاهزية للصفر.</small>
-<button id="launch" class="${st.open||st.expired?'textAction':'primary'} wide" onclick="exam($('instant').checked?false:+$('limit').value,$('instant').checked,${model})">ابدأ الامتحان ←</button>
-<small>للنجاح بالمحاكاة بدّك 25 جواب صح من 30.</small></div>
-<h2>اختبار قصير</h2>${savedIds().length?btn('أسئلتي المحفوظة ('+savedIds().length+')','savedPage()','soft wide'):''}<small>التصحيح بعد كل سؤال. ما بأثّر على الجاهزية.</small>
-<div class="grid">${btn('5 أسئلة سريعة','quick()','item')}${st.wrong.length?btn('راجع أخطائي ('+num(st.wrong.length)+')','mistakes()','item'):'<small class="noMistakes">ما عندك أخطاء للمراجعة حاليًا.</small>'}${btn('صور الشاخصات','testSigns(-1)','item')}${btn('رسومات المفترقات','start(all.slice(36,42),"رسومات المفترقات")'.replaceAll('"',"'"),'item')}</div>
-${milestones()}<h3 class="section">آخر 6 محاولات بالمحاكاة</h3>${st.history.length?map(st.history,x=>`<div class="row card"><b>${x.model?modelLabel(x.model)+' — ':'عشوائي — '}${num(x.n)} من 30</b><small>${submissionInfo(x)}</small>${btn('راجع','review('+st.history.indexOf(x)+')')}</div>`):'أول نتيجة رح تظهر هون.'}
-${btn('امتحانات المدارس والصوتيات','refs()','soft wide')}</div>`)}
-function timerHint(){$('timerHint').hidden=$('instant').checked||!Number($('limit').value)}
-function setupMode(guided){
- timerHint()
- $('timeBox').hidden=guided
- $('launch').textContent=guided?'ابدأ الاختبار بدون مؤقّت ←':'ابدأ الامتحان ←'
-}
 function quick(){start(diverse(all,5),'تدريب سريع')}
 function mistakes(i=-1){
  let a=st.wrong.map(fromId).filter(x=>i<0||x.i==i)
@@ -249,13 +226,13 @@ function mistakes(i=-1){
   st.shortRun=null
   save()
  }
- if(a.length)start(shuffle(a),'مراجعة الأخطاء');else {visit('exam/mistakes','أخطائي');show(3,`<div class="card"><h2>ما في أخطاء للمراجعة حالياً</h2><p>السؤال اللي بتغلط فيه بنحفظه هون. لما تجاوبه صح، بنشيله من القائمة.</p>${btn('جرّب 5 أسئلة','quick()','primary')}</div>`)}}
+ if(a.length)start(shuffle(a),'مراجعة الأخطاء');else {visit('exam/mistakes','أخطائي');show(1,`<div class="card"><h2>ما في أخطاء للمراجعة حالياً</h2><p>السؤال اللي بتغلط فيه بنحفظه هون. لما تجاوبه صح، بنشيله من القائمة.</p>${btn('جرّب 5 أسئلة','quick()','primary')}</div>`)}}
 function exam(timed,guided=false,model=0){
  if(st.open?.exam){
   if(expirePending())return review(0)
   let answered=st.open.ans.filter(v=>v!==null).length
-  let warning=st.open.end?'باقي '+timeLeft(st.open.end)+' للتسليم التلقائي. إذا انتهى الوقت والعلامة أقلّ من 28 بترجع سلسلة الجاهزية للصفر. ':''
-  if(!confirm(warning+'عندك محاولة مفتوحة. جاوبت '+answered+' من 30. إذا بدأت من جديد بتترك المحاولة الحالية بدون علامة أو تغيير لسلسلة الجاهزية. بدك تبدأ من جديد؟'))return resume()
+  let warning=st.open.end?'باقي '+timeLeft(st.open.end)+' للتسليم التلقائي. ':''
+  if(!confirm(warning+'عندك محاولة مفتوحة. جاوبت '+answered+' من 30. إذا بدأت من جديد بتترك المحاولة الحالية بدون علامة. بدك تبدأ من جديد؟'))return resume()
   if(expirePending())return review(0)
   st.open=null
  }
@@ -276,7 +253,7 @@ if(run.exam)st.open=run;else st.shortRun=run
 save()
 if(run.exam)return classic(p)
 let {title,items,ans,orders}=run,x=items[p],a=ans[p],n=items.length,filled=ans.filter(k=>k!==null).length
-show(run.reviewing||run.savedDrill?1:3,`<div class="focus"><div class="row"><b>${title}</b><span id="clock"></span></div><div class="row"><small>سؤال ${num(p+1)} من ${num(n)}</small>${bar(filled,n)}<small>أجبت ${num(filled)}</small></div>
+show(1,`<div class="focus"><div class="row"><b>${title}</b><span id="clock"></span></div><div class="row"><small>سؤال ${num(p+1)} من ${num(n)}</small>${bar(filled,n)}<small>أجبت ${num(filled)}</small></div>
 <div class="card"><div class="saveLine">${bookmarkButton(x.id)}<small id="saveNotice" role="status"></small></div>${questionArt(x)}<h3 class="read">${x.q[3]}</h3>${options(x,orders[p],'selectAnswer',a,run.checked?.[p])}
 ${run.checked?.[p]?pickFeedback(x,a):run.guided?'<small>بتشوف التصحيح فورًا وما بتقدر تغيّر إجابتك.</small>':''}
 <div class="row shortNav">${p?btn('→ السابق','page('+(p-1)+')'):'<span></span>'}${p<n-1?btn('التالي ←','page('+(p+1)+')','primary'):filled==n?btn('شوف النتيجة','finish()','primary'):ans.indexOf(null)<p?btn('ارجع لسؤال تركته','page('+ans.indexOf(null)+')','primary'):''}</div></div>
@@ -349,10 +326,10 @@ function simplifyCard(card){
  }
 }
 function review(i){result(st.history[i])}
-function result(x){if(st.expired&&x.uid===st.expired)delete st.expired;x.uid??=Date.now().toString(36);save();visit('exam/result','نتيجة التدريب',location.hash.startsWith('#/exam/session/'),{attempt:x.uid});const blank=x.ans.filter(v=>v===null).length
+function result(x){if(st.expired&&x.uid===st.expired)delete st.expired;x.uid??=Date.now().toString(36);save();visit('exam/result',x.exam&&!x.guided?'نتيجة الامتحان':'نتيجة التدريب',location.hash.startsWith('#/exam/session/'),{attempt:x.uid});const blank=x.ans.filter(v=>v===null).length
 const errors=x.items.map((q,i)=>({...q,number:i+1,a:x.ans[i]})).filter(y=>y.a!==null&&y.a!==0)
 
-show(x.reviewing||x.savedDrill?1:3,`<div class="focus examResult"><div class="card resultOverview">${x.exam?'<b>'+(x.model?modelLabel(x.model):'امتحان عشوائي')+'</b>':''}<div class="stat">${num(x.n)} من ${num(x.items.length)}</div><h2>${x.exam&&x.guided?'اختبار مع تصحيح فوري — خارج سلسلة الجاهزية':!errors.length&&!blank?'علامة كاملة!':x.exam?x.n>=28?'حقّقت 28 أو أكثر بهالمحاولة!':x.n>=25?'نجحت بالمحاكاة! هدفك الجاي 28 من 30':'للنجاح بالمحاكاة بدّك 25 إجابة صحيحة من 30':'كل محاولة بتعلّمك إشي جديد'}</h2>
+show(x.exam?3:1,`<div class="focus examResult"><div class="card resultOverview">${x.exam?'<b>'+(x.model?modelLabel(x.model):'أسئلة عشوائية')+'</b>':''}<div class="stat">${num(x.n)} من ${num(x.items.length)}</div><h2>${x.exam&&!x.guided?(x.n>=25?'نجحت بالامتحان التجريبي':'للنجاح بدّك 25 إجابة صحيحة من 30'):!errors.length&&!blank?'علامة كاملة!':'نتيجة التدريب'}</h2>
 <div class="scoreBreakdown"><span><i aria-hidden="true">✓</i> صحّ ${x.n}</span><span><i aria-hidden="true">×</i> غلط ${errors.length}</span><span>بدون إجابة ${blank}</span></div>
 ${x.expired?'<p>انتهى الوقت، '+blank+' بدون جواب. الموقع سلّم إجاباتك تلقائيًا.</p>':''}
 ${blank?'<p>كل سؤال تركته علامته صفر. ما أضفنا الأسئلة الفاضية لأخطائك.</p>':''}
@@ -360,8 +337,8 @@ ${errors.length?'<p>راجع السبب، وحاول تحكي القاعدة ب�
 ${errors.length?btn('حلّ الأسئلة اللي غلطت فيها مرّة ثانية','retry()','textAction wide'):''}
 ${blank?btn('حلّ الأسئلة اللي تركتها ('+blank+')','retry(true)','retryUnanswered '+(errors.length?'textAction':'primary')+' wide'):''}
 
-${x.savedDrill?btn('ارجع لأسئلتي المحفوظة','savedPage()',errors.length?'textAction wide':'primary wide'):btn(x.model?'ارجع للنماذج':x.exam?'ارجع للامتحانات':'ارجع لخطّتي',x.model?'modelList()':x.exam?'practice()':'home()',(errors.length||blank?'textAction':'primary')+' wide')}</div>
-${x.exam&&!x.guided?readinessLine():''}${modelResultLink(x)}${specificReview(errors)}
+${x.savedDrill?btn('ارجع لأسئلتي المحفوظة','savedPage()',errors.length?'textAction wide':'primary wide'):btn(x.exam?'ارجع للامتحانات':'ارجع للمراجعة',x.exam?'practice()':'reviewHub()',(errors.length||blank?'textAction':'primary')+' wide')}</div>
+${modelResultLink(x)}${specificReview(errors)}
 ${errors.length?'<h2 id="corrections" tabindex="-1">تصحيح الإجابات</h2>':''}
 ${map(errors,y=>`<div class="card correctionCard"><div class="row"><h3>السؤال ${y.number} من ${x.items.length}</h3>${bookmarkButton(y.id)}</div>${correctionBody(y)}${frequency(y.id)}${correctionLink(y)}</div>`)}
 ${errors.length?btn('حلّ الأسئلة اللي غلطت فيها مرّة ثانية','retry()','textAction wide')+btn('ارجع للنتيجة','scrollTo(0,0)','textAction wide'):''}

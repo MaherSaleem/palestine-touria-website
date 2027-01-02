@@ -11,54 +11,108 @@ function fixedItems(n){
   return signItem(k,group=>group.sort((a,b)=>((a.k*53+k*13)%149)-((b.k*53+k*13)%149)))
  })
 }
-function examModes(selected){
- return `<div class="examModes">
- <a data-route href="#/exam" ${!selected?'aria-current="page"':''}>امتحان عشوائي</a>
- <a data-route href="#/exam/models" ${selected?'aria-current="page"':''}>نماذج مرقّمة (${modelBank.length})</a></div>`
+// Route history holds setup choices only. A real attempt starts solely on launch.
+function examShortcut(path,label,icon){
+ return `<a data-route href="#/${path}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>${label}</a>`
 }
-function modelInfo(n){
- const data=st.modelStats?.[n]
- if(!data)return '<small>ما حلّيته بعد</small>'
- return map(['mock','guided'],mode=>{
-  const r=data[mode]
-  return r?`<small>${mode==='mock'?'محاكاة':'تصحيح فوري'} — آخر علامة <b>${r.last}</b>، أفضل علامة <b>${r.best}</b> من 30</small>`:''
- })
+function modelList(){practice(0,true)}
+function practice(model=0,fixed=!!model){
+ expirePending()
+ const path=model?'exam/models/'+model:fixed?'exam/models':'exam'
+ // On Back, keep the chosen questions when switching between guided and mock.
+ const setup=document.querySelector('.examSetup')
+ if(restoring&&setup?.originPath===path)history.replaceState({...history.state,examDraft:setup.draft},'')
+ visit(path,model?modelLabel(model):'الامتحانات')
+ const x=st.open,expired=st.expired&&st.history[0]?.uid===st.expired
+ const resumeBlock=x&&!x.end?`<div class="note"><b>${x.model?modelLabel(x.model):'أسئلة عشوائية'}</b>
+  <small>جاوبت على ${x.ans.filter(a=>a!==null).length} من 30</small>
+  ${btn(x.guided?'كمّل التدريب':'كمّل الامتحان','resume()','primary wide')}</div>`:''
+ show(3,`<div class="focus practiceMenu examStart" data-model="${model}" data-fixed="${fixed}">
+ ${expired?'<div class="note">انتهى الوقت. '+btn('شوف النتيجة','review(0)','primary wide')+'</div>':''}
+ ${resumeBlock}
+ <div class="card examPanel"><small>1 من 2 · 30 سؤال${model?' · '+modelLabel(model):fixed?' · نموذج ثابت':''}</small>
+ <h1>${x?'كيف بدّك تحلّ المحاولة الجديدة؟':'كيف بدّك تحلّ؟'}</h1>
+ <button class="examChoice" id="instant" onclick="chooseExam(true)"><b>تدريب</b><small>بعد كل سؤال بتشوف الجواب والشرح. ما بتقدر تغيّر إجابتك.</small></button>
+ <button class="examChoice" id="mock" onclick="chooseExam(false)"><b>امتحان تجريبي</b><small>بتقدر تغيّر إجاباتك، والتصحيح بعد التسليم.</small></button></div>
+ <div class="examExtras">
+ ${examShortcut('review/quick','تدريب قصير','M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4')}
+ ${st.history.length?examShortcut('exam/history','نتائج الامتحانات','M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2'):''}</div></div>`)
+}
+function chooseExam(guided){
+ const {model,fixed}=document.querySelector('.examStart').dataset
+ examSetup(guided,history.state?.examDraft||{model:+model,source:fixed==='true'?'fixed':''},parseRoute(location.hash)[0])
+}
+function examSetup(guided,draft={},originPath=''){
+ expirePending()
+ const model=modelBank[draft.model-1]?Number(draft.model):0
+ const path='exam/setup/'+(guided?'guided':'mock')
+ visit(path,'اختيار الأسئلة',false,{originPath,examDraft:draft})
+ show(3,`<div class="focus practiceMenu">
+ ${backButton('تغيير طريقة الحلّ','backToExamMode()')}
+ <div class="card examPanel examSetup" data-guided="${guided}">
+ <small>2 من 2 · ${guided?'تدريب':'امتحان تجريبي'}</small>
+ <h1 tabindex="-1">أي أسئلة بدّك؟</h1>
+ <fieldset><legend class="examLabel">مصدر الأسئلة</legend>
+ <label><input id="random" type="radio" name="source" onchange="updateExamSetup()" ${draft.source==='random'?'checked':''}><span>اختارلي أسئلة عشوائية<small>30 سؤال من مواضيع مختلفة.</small></span></label>
+ <label><input id="fixed" type="radio" name="source" onchange="updateExamSetup()" aria-controls="modelPicker" ${draft.source==='fixed'?'checked':''}><span>بدي أختار نموذج<small>لكل نموذج نفس الأسئلة كل مرّة.</small></span></label></fieldset>
+ <div id="modelPicker" hidden><h2 id="numberTitle">اختار رقم النموذج</h2>
+ <div class="modelPickerGrid" role="group" aria-labelledby="numberTitle">
+ ${map(modelBank,(_,i)=>`<button aria-label="نموذج ${i+1}" aria-pressed="${model===i+1}" onclick="pickModel(this)" value="${i+1}">${i+1}</button>`)}
+ </div><div id="previousModel"></div></div>
+ ${guided?'':`<div class="row" id="timeBox"><label for="limit">الوقت</label><select id="limit" onchange="updateExamSetup()"><option value="0">بدون مؤقّت</option><option value="30" ${draft.time===30?'selected':''}>30 دقيقة</option><option value="40" ${draft.time===40?'selected':''}>40 دقيقة</option></select></div>
+ <small id="timerHint" hidden>المؤقّت بضلّه شغّال حتى لو طلعت. بنسلّم تلقائيًا لما يخلص الوقت، وكل سؤال فاضي علامته صفر وما بنضيفه لأخطائك.</small>`}
+ <div id="examSummary" role="status"></div>
+ <button id="launch" class="primary wide" disabled onclick="launchExam()"></button>
+ </div></div>`)
+ document.querySelector('.examSetup').originPath=history.state?.originPath
+ updateExamSetup()
+ document.querySelector('.examSetup h1').focus({preventScroll:true})
+}
+function pickModel(button){
+ for(const item of button.parentElement.children)item.setAttribute('aria-pressed',String(item===button))
+ updateExamSetup()
+}
+function updateExamSetup(){
+ const guided=document.querySelector('.examSetup').dataset.guided==='true'
+ const fixed=$('fixed').checked,source=fixed?'fixed':$('random').checked?'random':''
+ const model=Number(document.querySelector('#modelPicker [aria-pressed="true"]')?.value||0)
+ const time=Number($('limit')?.value??history.state?.examDraft?.time??0),valid=source==='random'||fixed&&model>0
+ const previous=st.modelStats?.[model]?.[guided?'guided':'mock']
+ $('modelPicker').hidden=!fixed
+ $('previousModel').innerHTML=previous?`<small>آخر علامة ${previous.last} من 30 · أفضل علامة ${previous.best} من 30</small>`:''
+ if(!guided)$('timerHint').hidden=!time
+ $('examSummary').textContent=valid?(fixed?modelLabel(model):'أسئلة عشوائية')+' · 30 سؤال · '+(guided?'تصحيح بعد كل سؤال':'تصحيح بعد التسليم · '+(time?time+' دقيقة':'بدون مؤقّت')):''
+ $('launch').disabled=!valid
+ $('launch').textContent=(guided?'ابدأ التدريب':'ابدأ الامتحان')+(fixed&&model?' بنموذج '+model:'')
+ const examDraft={source,model,time}
+ document.querySelector('.examSetup').draft=examDraft
+ history.replaceState({...history.state,examDraft},'')
+}
+function backToExamMode(){
+ if(history.state?.originPath)return history.back()
+ visit('exam','الامتحانات',true,{examDraft:history.state?.examDraft})
+ practice()
+}
+function launchExam(){
+ const {source,time,model}=history.state.examDraft
+ if(source!=='random'&&!(source==='fixed'&&modelBank[model-1]))return
+ const guided=document.querySelector('.examSetup').dataset.guided==='true'
+ exam(guided?0:time,guided,source==='fixed'?model:0)
 }
 function submissionInfo(x){
  const how=x.expired?'انتهى الوقت':x.ans.includes(null)?'تسليم مبكّر':''
  return [x.date,x.time&&'<bdi dir="ltr">'+x.time+'</bdi>',how].filter(Boolean).join(' — ')
 }
-function modelList(){
+function examHistory(){
  expirePending()
- visit('exam/models','النماذج المرقّمة')
- const count=modelBank.filter((_,i)=>st.modelStats?.[i+1]?.mock).length
- show(3,`<div class="focus modelPage"><h1>الامتحانات</h1>${examModes(true)}
- <p>ابدأ بنموذج 1 أو اختار أي رقم. كل نموذج فيه 30 سؤال ثابت، وترتيب الخيارات بتغيّر بكل محاولة.</p>
- <small>هاي نماذج تدريبية من بنك الموقع. بتقدر ترجع لأي نموذج بنفس رقمه.</small>
- ${st.expired&&st.history[0]?.uid===st.expired?'<div class="note">انتهى الوقت. '+btn('شوف النتيجة','review(0)','primary')+'</div>':''}
- ${st.open&&!st.open.end?btn('كمّل '+(st.open.model?modelLabel(st.open.model):'الامتحان العشوائي')+' ←','resume()','primary wide'):''}
- <div class="modelCount"><b>نماذج جرّبتها بالمحاكاة</b><b>${count} من ${modelBank.length}</b></div>${bar(count,modelBank.length)}
- <div class="modelRows">${map(modelBank,(_,index)=>{
-  const n=index+1,score=st.modelStats?.[n]?.mock?.last,current=st.open?.model===n
-  const status=current?'كمّل ←':score==null?'اختار ←':score>=25?'✓ نجحت':'أعِد النموذج'
-  const body=`<span><b>${modelLabel(n)}</b>${modelInfo(n)}</span><span class="modelStatus ${current||score==null?'':score>=25?'pass':'again'}">${status}</span>`
-  const recent=st.history.findIndex(h=>h.model===n)
-  const historyLink=recent>=0?btn('راجع آخر محاكاة','review('+recent+')','modelReview'):''
-  const row=current?`<button class="modelRow activeModel" onclick="resume()">${body}</button>`:`<a class="modelRow" data-route href="#/exam/models/${n}">${body}</a>`
-  return '<div>'+row+historyLink+'</div>'
- })}</div>
- <a data-route class="soft wide" href="#/exam">اختار امتحان عشوائي ←</a></div>`)
+ visit('exam/history','نتائج الامتحانات')
+ show(3,`<div class="focus practiceMenu">${backButton('رجوع للامتحانات','practice()')}
+ <h1>نتائج الامتحانات</h1>
+ ${st.history.length?`<p>آخر ${st.history.length===1?'امتحان تجريبي':'امتحانات تجريبية'}. اختار النتيجة عشان تراجع إجاباتك.</p>
+ <div class="examLog">${map(st.history,(x,i)=>`<button class="modelReview" onclick="review(${i})"><span>${x.model?modelLabel(x.model):'أسئلة عشوائية'}<small>${submissionInfo(x)}</small></span><b>${x.n} من 30</b></button>`)}</div>`:'<p>أوّل ما تسلّم امتحان تجريبي، بتلاقي نتيجتك هون.</p>'}</div>`)
 }
 function modelResultLink(x){
- if(!x.exam)return ''
- const ready=!x.guided&&streak()===5
- const next=x.model&&modelBank.map((_,i)=>(x.model+i)%modelBank.length+1).find(n=>n!==x.model&&!st.modelStats?.[n]?.mock)
- const fresh=ready?'<a class="newForm" href="https://al-shawa.ps/Quiz/PrivateTest" target="_blank" rel="noopener">جرّب امتحان من مدرسة الشوّا ↗</a>':
-  x.model&&!x.guided&&x.n>=28?next?`<a class="newForm" data-route href="#/exam/models/${next}">جرّب نموذج ${next} ←</a>`:'<a class="newForm" data-route href="#/exam">اختار امتحان عشوائي ←</a>':''
- if(!fresh&&!x.model)return ''
- return `<div class="modelResult">
- ${ready?'<small>وصلت لهدف الجاهزية. جرّب أسئلة بصياغة مختلفة وشوف إذا بتقدر تشرح السبب.</small>':x.repeated?'<small>الإعادة بتفيدك تثبّت اللي تعلّمته. هالنموذج محسوب بالسلسلة، وبتزيدها بنموذج مختلف.</small>':''}
- ${fresh}${x.model?`<a data-route href="#/exam/models/${x.model}">أعِد نموذج ${x.model}</a>`:''}</div>`
+ return x.model?`<div class="modelResult"><a data-route href="#/exam/models/${x.model}">أعِد نموذج ${x.model}</a></div>`:''
 }
 // Carry forward just the last five distinct successes. The six detailed
 // history entries can rotate out without losing older progress or bookmarks.
@@ -89,7 +143,7 @@ function correctionTarget(y){
 }
 function correctionLink(y){
  const {path,title}=correctionTarget(y)
- return `<a data-route class="switchModel" href="#/${path}">راجع ${y.i<0?'مجموعة الشاخصات':'الفكرة'} — ${title} ←</a>`
+ return `<a data-route class="switchModel" href="#/${path}">راجع ${y.i<0?'مجموعة الشاخصات':'الشرح'} — ${title} ←</a>`
 }
 function specificReview(errors){
  if(!errors.length)return ''
