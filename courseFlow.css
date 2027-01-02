@@ -1,0 +1,37 @@
+/* Open topic lists, with headings outside the clickable lesson rows. */
+.progressBox .planJump{
+ width:auto;max-width:52%;margin:0;min-height:46px;
+ font-size:16px
+}
+.progressBox .row{margin-bottom:12px}
+.progressBox small{display:block;line-height:1.7}
+.topicHeading{
+ display:flex;align-items:center;justify-content:space-between;gap:14px;
+ font-size:22px;line-height:1.55;margin:30px 2px 12px;scroll-margin-top:14px
+}
+.topicHeading small{white-space:nowrap;font-weight:700;font-size:15px}
+.phase .unitLine:first-child{border-top:none}
+.phase .unitLine .num.repeat{font-size:17px}
+.phase .unitLine.here small{color:#77510b;font-weight:700}
+.phase .unitLine:not(.here) .num.done+span small{color:#075a4d}
+.plan + .bookDownload{margin-block-start:24px}
+@media(max-width:540px){
+ .topicHeading{font-size:18px;gap:10px;margin-block:24px 10px}
+ .progressBox .planJump{font-size:14px}
+ .progressBox h2{font-size:20px}
+ .topicHeading small{font-size:14px}
+}
+
+.courseIntro{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ gap:6px 12px;width:100%;margin-top:18px;padding:13px 16px;
+ text-align:start;background:white;border:1px solid #9dbdb3
+}
+.courseIntro b{display:flex;align-items:center;gap:7px;color:#075b4a;background:#e5f4ec;border-radius:10px;padding:7px 12px}
+.courseIntro .backIcon{transform:rotate(180deg)}
+.readingLesson #readCount{margin-inline-start:6px}
+@media(max-width:520px){
+ .readingLesson #readCount{display:block;margin:0;font-size:12px}
+ .readingLesson .readBar .row button{padding-inline:5px}
+}
+.hero .welcome small,.lessonHead small{display:block;text-wrap:balance}

@@ -5,14 +5,13 @@ const firstPending=()=>lessonItems.find((_,i)=>!completed(i))?.find(x=>!st.done.
 const resumeTrial=t=>t.key==='daily'?'daily()':legacyKey(t.key)?'renderStudy(st.trials.'+t.key+')':'beginTest('+t.key+')'
 function nextStep(){
  let x=firstPending()
- if(!st.introDone&&!st.done.length&&!st.started&&st.lastLesson==null)return {title:'مقدّمة — كيف تقرأ رسمة الطريق؟',label:'ابدأ من هون',fn:'intro()',id:-1,tip:'تعرّف على أجزاء الطريق، وشوف كيف الشاخصة بتساعدك تعرف مين بمرّ بالأوّل.'}
+ if(!st.introDone&&!st.done.length&&!st.started&&st.lastLesson==null)return {title:'كيف تقرأ رسمة الطريق؟',label:'ابدأ بالمقدّمة',fn:'intro()',id:-1,tip:'تعرّف على أجزاء الطريق من الرسم، وبعدين ابدأ الدرس الأول.'}
  if(!x&&st.wrong.length)return {title:'راجع الأسئلة اللي غلطت فيها',label:'راجع أخطائي ('+st.wrong.length+')',fn:'mistakes()',id:units.length,tip:'خلصت الدروس. كل سؤال بتجاوبه صح بنشيله من قائمة أخطائك.'}
  if(!x&&pendingRevision()>=0){
   let r=pendingRevision()
   return {title:finalSteps[r][0],caption:'قبل الامتحان — '+(r+1)+' من '+finalSteps.length,label:st.revised.length?'كمّل المراجعة':'ابدأ المراجعة',fn:'revisionStep('+r+')',id:units.length,tip:'خلصت الدروس. هسّا راجع الشاخصات والأرقام، وبعدها جرّب امتحان كامل.'}
  }
  if(!x&&flagged().length)return {title:'أجزاء علّمتها للمراجعة',label:'راجع الأجزاء المعلّمة ('+flagged().length+')',fn:'revisionIndex(true)',id:units.length,tip:'راجعت كل الأجزاء. ارجع للي حابب تثبّته أو جرّب امتحان وقت ما بدّك.',canPractice:true}
- if(!x&&streak()===5)return {title:'حقّقت هدف الجاهزية',label:'جرّب أسئلة من مدرسة ثانية',fn:'refs()',id:units.length,tip:'جرّب امتحان بصياغة جديدة من قائمة المدارس. بعد كل جواب اسأل حالك ليش اخترته.',canPractice:true}
  if(!x)return {title:'الامتحان التجريبي',label:'اختار امتحان',fn:'practice()',id:units.length,tip:'خلصت المراجعة. جرّب امتحان كامل بدون تصحيح فوري.'}
  return lessonStep(x.i)
 }
@@ -20,19 +19,19 @@ function place(i){return st.reading?.i===i?st.reading:st.places?.[i]}
 // Resume the lesson, never an old scroll position. Explicit links to a
 // particular explanation and browser history keep their own destinations.
 function lessonStep(i){
- return {title:units[i][0],label:place(i)?'كمّل الدراسة':'ابدأ الدرس',fn:'lesson('+i+')',id:i,
-  tip:ideaCount(lengthOf(i))+'، وبعدين '+quizCount(questionsFor(i).length)+' للتدريب.'}
+ return {title:units[i][0],label:(place(i)?'كمّل الدرس ':'ابدأ الدرس ')+(i+1),fn:'lesson('+i+')',id:i,
+  tip:'بعد الشرح، اختبر حالك بـ'+quizCount(questionsFor(i).length)+'.'}
 }
 function pendingSession(next){
  const resumeStep={...next,session:true}
  if(st.open?.end)return {...resumeStep,title:st.open.model?modelLabel(st.open.model):'امتحانك التجريبي',label:'كمّل الامتحان',caption:'المؤقّت شغّال',tip:'إجاباتك محفوظة. الوقت بضلّه يمشي حتى وإنت بتدرس أو إذا سكّرت الصفحة.',fn:'resume()'}
- if(st.open?.exam)return {...resumeStep,title:st.open.model?modelLabel(st.open.model):st.open.guided?'اختبار مع تصحيح فوري':'امتحانك التجريبي',label:st.open.guided?'كمّل الاختبار':'كمّل الامتحان',tip:'جاوبت على '+st.open.ans.filter(v=>v!==null).length+' من 30. إجاباتك محفوظة.',caption:st.open.guided?'اختبار ما خلّصته':'امتحان ما خلّصته',fn:'resume()'}
- if(st.shortRun)return {...resumeStep,title:st.shortRun.title,label:'كمّل الاختبار القصير',tip:'وصلت للسؤال '+(st.shortRun.pos+1)+' من '+st.shortRun.items.length+'. إجاباتك محفوظة.',caption:'اختبار قصير',fn:'resume(true)'}
+ if(st.open?.exam)return {...resumeStep,title:st.open.model?modelLabel(st.open.model):st.open.guided?'تدريب مع تصحيح فوري':'امتحانك التجريبي',label:st.open.guided?'كمّل التدريب':'كمّل الامتحان',tip:'جاوبت على '+st.open.ans.filter(v=>v!==null).length+' من 30. إجاباتك محفوظة.',caption:st.open.guided?'تدريب ما خلّصته':'امتحان ما خلّصته',fn:'resume()'}
+ if(st.shortRun)return {...resumeStep,title:st.shortRun.title,label:'كمّل التدريب القصير',tip:'وصلت للسؤال '+(st.shortRun.pos+1)+' من '+st.shortRun.items.length+'. إجاباتك محفوظة.',caption:'تدريب قصير',fn:'resume(true)'}
 }
 function recommend(onPlan=false){
  expirePending()
  let next=nextStep(),key=st.latestQuiz
- if(st.expired&&st.history[0]?.uid===st.expired)return {...next,label:'شوف النتيجة',title:'انتهى وقت المحاكاة',caption:'نتيجة جديدة',fn:'review(0)',tip:'كل سؤال تركته بدون جواب أخذ صفر. بتقدر تتدرّب على هالأسئلة لحالها.'}
+ if(st.expired&&st.history[0]?.uid===st.expired)return {...next,label:'شوف النتيجة',title:'انتهى وقت الامتحان',caption:'نتيجة جديدة',fn:'review(0)',tip:'كل سؤال تركته بدون جواب أخذ صفر. بتقدر تتدرّب على هالأسئلة لحالها.'}
  const session=pendingSession(next)
  if(session&&(onPlan||st.open?.end))return session
  let t=st.trials[key]
@@ -40,49 +39,59 @@ function recommend(onPlan=false){
  if(t&&!t.done){
   if(t.key===next.id&&!t.retry&&!t.answers.length&&st.reading?.i===t.key)return next
   let d=t.key==='daily',old=legacyKey(t.key)
-  return {...next,title:d?'مراجعة اليوم':old?oldLabel(t.key):units[t.key][0],label:t.answers.length===t.items.length?'شوف النتيجة':d?'كمّل المراجعة':'كمّل الاختبار',fn:resumeTrial(t),tip:'جاوبت على '+t.answers.length+' من '+t.items.length+'. إجاباتك محفوظة.',caption:d?'مراجعة قصيرة':old?'من خطّتك السابقة':chapter(t.key),id:d?next.id:old?t.items[t.pos].i:t.key}
+  const action=d?'كمّل المراجعة':old?'كمّل الاختبار':'كمّل اختبار الدرس '+(t.key+1)
+  return {...next,title:d?'مراجعة اليوم':old?oldLabel(t.key):units[t.key][0],label:t.answers.length===t.items.length?'شوف النتيجة':action,fn:resumeTrial(t),tip:t.answers.length?'جاوبت على '+t.answers.length+' من '+t.items.length+'. إجاباتك محفوظة.':'جاهز تحلّ '+quizCount(t.items.length)+'؟',caption:d?'مراجعة قصيرة':old?'من خطّتك السابقة':lessonLocation(t.key),id:d?next.id:old?t.items[t.pos].i:t.key}
  }
  if(onPlan&&!dueToday().length&&place(st.lastLesson)&&!completed(st.lastLesson)){
   return lessonStep(st.lastLesson)
  }
  if(session)return session
  let n=dueToday().length
- if(n)return {...next,title:'مراجعة اليوم',label:'ابدأ المراجعة',tip:'عدد أسئلة اليوم '+n+'. بعد المراجعة بنرجع لمكانك بالخطة.',caption:'مراجعة اليوم',fn:'daily()'}
+ if(n)return {...next,title:'مراجعة اليوم',label:'ابدأ المراجعة',tip:'عدد أسئلة اليوم '+n+'. بعد المراجعة بتقدر تكمّل الدروس.',caption:'مراجعة اليوم',fn:'daily()'}
  return next
+}
+function lessonAfterIntro(){
+ const i=st.lastLesson
+ if(Number.isInteger(i)&&units[i]&&place(i)&&!completed(i))return i
+ return firstPending()?.i
 }
 function beginLessons(){
  st.introDone=true;save()
- let next=nextStep()
- if(next.id===units.length)home()
- else lesson(next.id)
+ const i=lessonAfterIntro()
+ if(i==null)home()
+ else lesson(i)
 }
 
 function unit(i,current){
- let n=studied(i),errors=needsWork(i),active=i===current
- let label=completed(i)?(errors?'أنهيت الاختبار':'خلصت الدرس'):place(i)?'بدأت الدرس':n?'جاوبت على '+n+' من '+lessonItems[i].length:ideaCount(lengthOf(i))+' — '+quizCount(lessonItems[i].length)
- if(st.trials[i]&&!st.trials[i].done)label='الاختبار محفوظ — جاوبت على '+st.trials[i].answers.length+' من '+st.trials[i].items.length
- if(n&&place(i)&&!completed(i)&&(!st.trials[i]||st.trials[i].done))label+=' — جاوبت على '+n+' من '+lessonItems[i].length
- if(errors)label+=' — أخطاء للمراجعة ('+num(errors)+')'
- return `<button class="unitLine ${active?'here':''}" onclick="lesson(${i})">
- <span class="num ${errors?'repeat':completed(i)?'done':''}">${errors?'↻':completed(i)?'✓':num(i+1)}</span><span>${units[i][0]}<small>${label}</small></span>${active?'<b class="tag">هون وصلت</b>':'←'}</button>`
+ const n=studied(i),errors=needsWork(i),active=i===current,trial=st.trials[i]
+ let label=''
+ if(completed(i))label='✓ خلصت الدرس'
+ else if(place(i))label='بدأت الدرس'
+ if(trial&&!trial.done&&!trial.deferred&&trial.answers.length){
+  label=(trial.retry?'مراجعة الأخطاء':'اختبار الدرس')+' — جاوبت على '+trial.answers.length+' من '+trial.items.length
+ }else if(n&&!completed(i))label='جاوبت على '+n+' من '+lessonItems[i].length
+ if(errors)label+=' — للمراجعة '+quizCount(errors)
+ if(active&&!label)label='الدرس التالي'
+ return `<button class="unitLine ${active?'here':''}" ${active?'aria-current="step"':''} onclick="lesson(${i})">
+ <span class="num ${errors?'repeat':completed(i)?'done':''}">${num(i+1)}</span><span>${units[i][0]}${label?'<small>'+label+'</small>':''}</span></button>`
 }
 function reminder(){
  let days=Object.values(st.review).map(x=>x.next-day())
  if(!days.length)return ''
  let next=Math.max(st.lastDaily===day()?1:0,Math.min(...days))
  if(next>1)return ''
- return next?'بكرا افتح «خطّتي» لمراجعة قصيرة من اللي درسته.':'عندك مراجعة قصيرة لليوم.'
+ return next?'بكرا عندك مراجعة قصيرة من اللي درسته.':'عندك مراجعة قصيرة لليوم.'
 }
 // The saved study location is independent of the full exam and short practice.
 function studyChoice(){
  const i=st.lastLesson??st.reading?.i
  const trial=st.trials[st.latestQuiz]
  if(trial&&!trial.done&&!trial.deferred&&trial.key!=='daily')return ['كمّل اختبار الدرس',resumeTrial(trial)]
- if(Number.isInteger(i)&&place(i))return ['كمّل الدراسة','lesson('+i+')']
+ if(Number.isInteger(i)&&place(i)&&!completed(i))return ['كمّل الدرس '+(i+1),'lesson('+i+')']
  const step=nextStep()
- if(step.id<0)return ['ابدأ الدراسة',step.fn]
+ if(step.id<0)return [step.label,step.fn]
  if(step.id===units.length)return step.fn.startsWith('revisionStep(')?[step.label,step.fn]:['افتح المراجعة','reviewHub()']
- return ['كمّل الدراسة',step.fn]
+ return [step.label,step.fn]
 }
 function suggestMistakes(next){
  const t=st.trials[st.latestQuiz]
@@ -91,7 +100,7 @@ function suggestMistakes(next){
 function homeActions(next){
  const main=btn(next.label+' ←',next.fn,'go')
  if(!next.session){
-  const secondary=next.canPractice&&['revisionIndex(true)','refs()'].includes(next.fn)?btn('اختار امتحان بالموقع','practice()','studyLink'):
+  const secondary=next.canPractice&&next.fn==='revisionIndex(true)'?btn('افتح الامتحانات','practice()','studyLink'):
    suggestMistakes(next)?btn('راجع أخطائي ('+st.wrong.length+')','mistakes()','studyLink'):''
   return secondary?`<div class="resumeActions">${main}${secondary}</div>`:main
  }
@@ -102,70 +111,107 @@ function home(){
  visit('','')
  let next=recommend(true),current=next.id,count=units.filter((_,i)=>completed(i)).length
  let intro=current<0,finished=current===units.length
- let tip=next.tip
+ const dailyNotice=reminder()
  show(0,`<section class="hero"><div class="welcome">
- <small>${next.caption||(intro?'قبل الدرس الأول':finished?'مرحلة التدريب':chapter(current))}</small>
- <h1>${next.title}</h1><p>${tip}</p>${homeActions(next)}</div>${landscape}</section>
- <section class="progressBox"><div class="row"><h2>خطّة الدراسة</h2><b>أنهيت ${num(count)} من ${units.length} درس</b></div>
- ${bar(count,units.length)}
- <small>${mem?'إذا سكّرت الصفحة ممكن يضيع تقدّمك.':'تقدّمك محفوظ بهالمتصفّح على هالجهاز.'} الدرس بكتمل لما تجاوب على أسئلته. بالدرس اللي فيه فكرتين، بتقدر تسجّل إنك قرأته وتكمّل.</small>
- ${reminder()?'<small style="display:block">'+reminder()+'</small>':''}
- ${st.upgraded?'<p class="moved">رتّبنا الدروس حسب الموضوع. إجاباتك محفوظة، وبعضها صار موزّع على دروس مختلفة. أنجزت '+st.done.length+' من '+all.length+' سؤال دراسي.</p>':''}
- <!--downloadbook-->
- ${st.wrong.length&&!suggestMistakes(next)&&next.fn!=='mistakes()'?btn('راجع أخطائي ('+st.wrong.length+') ←','mistakes()','textAction wide'):''}</section>
- <select class="planJump" aria-label="انتقل إلى فصل" onchange="jumpPlan(this)">
- <option value="">انتقل لفصل أو للمراجعة</option>
- ${map(phases,([a,b,t],i)=>`<option value="phase${i}">${i+1} — ${t}</option>`)}
+ <small>${next.caption||(intro?'قبل الدرس الأول':finished?'بعد الدروس':lessonLocation(current))}</small>
+ <h1>${next.title}</h1><p>${next.tip}</p>${homeActions(next)}</div>${landscape}</section>
+ <section class="progressBox">
+ <div class="row"><h2>كل الدروس</h2>
+ <select class="planJump" aria-label="انتقل لموضوع" onchange="jumpPlan(this)">
+ <option value="">انتقل لموضوع</option>
+ ${map(phases,([a,b,t],i)=>`<option value="phase${i}">${t}</option>`)}
  <option value="lastReview">قبل الامتحان</option>
- </select>
- <div class="plan">
- <button class="unitLine" onclick="intro()"><span class="num ${st.introDone?'done':''}">${st.introDone?'✓':'أ'}</span><span>مقدّمة — كيف تقرأ رسمة الطريق؟ <small>${st.introDone?'خلصت المقدّمة':'قبل الدرس الأول'}</small></span>←</button>
+ </select></div>
+ <b>خلصت ${num(count)} من ${units.length} درس</b>
+ ${bar(count,units.length)}
+ <small>${mem?'إذا سكّرت الصفحة ممكن يضيع تقدّمك.':'تقدّمك محفوظ على هالمتصفّح.'} ${dailyNotice}</small>
+ ${st.upgraded?'<p class="moved">رتّبنا الدروس حسب الموضوع. إجاباتك محفوظة، وبعضها صار موزّع على دروس مختلفة. أنجزت '+st.done.length+' من '+all.length+' سؤال دراسي.</p>':''}
+ </section>
+ ${next.fn==='intro()'?'':`<button class="courseIntro" onclick="intro()">
+ <span>${st.introDone?'✓ ':''}كيف تقرأ رسمة الطريق؟</span><b>افتح المقدّمة ${backIcon}</b></button>`}
  ${map(phases,([a,b,t],i)=>{
- let n=units.slice(a,b).filter((_,j)=>completed(a+j)).length
- return `<details id="phase${i}" class="phase" open><summary><span>الفصل ${num(i+1)} — ${t}</span><small>${n===b-a?(units.slice(a,b).some((_,j)=>needsWork(a+j))?'بدّه مراجعة':'✓ اكتمل الفصل'):num(n)+' من '+num(b-a)}</small></summary>${map(units.slice(a,b),(_,j)=>unit(a+j,current))}</details>`
+ const n=units.slice(a,b).filter((_,j)=>completed(a+j)).length
+ return `<section class="phase" aria-labelledby="phase${i}">
+ <h2 class="topicHeading" id="phase${i}" tabindex="-1"><span>${t}</span><small>${n===b-a?'✓ ':''}${n} من ${b-a}</small></h2>
+ <div class="plan">${map(units.slice(a,b),(_,j)=>unit(a+j,current))}</div></section>`
  })}
- </div>
  <h2 class="planFinish" id="finishTitle">المراجعة والامتحان</h2>
  <div class="plan" role="group" aria-labelledby="finishTitle">
- <button id="lastReview" class="unitLine" onclick="revisionIndex()"><span class="num">${pendingRevision()<0?'✓':'↻'}</span><span>قبل الامتحان<small>مراجعة الشاخصات والأرقام والتفاصيل — ${st.revised.length} من ${finalSteps.length}</small></span>←</button>
- <button class="unitLine" onclick="practice()"><span class="num">★</span><span>الامتحان التجريبي<small>30 سؤال من مواضيع مختلفة</small></span>←</button></div>${readinessLine()}`)
+ <button id="lastReview" class="unitLine" onclick="revisionIndex()"><span>ملخّص قبل الامتحان<small>راجع الشاخصات والأرقام والتفاصيل — ${st.revised.length} من ${finalSteps.length}</small></span></button>
+ <button class="unitLine" onclick="practice()"><span>الامتحانات<small>تدريب أو امتحان تجريبي من 30 سؤال</small></span></button></div>
+ <!--downloadbook-->`)
 }
 function jumpPlan(select){
  const el=$(select.value)
  if(!el)return
  select.value=''
- if(el.tagName==='DETAILS')el.open=true
- ;(el.querySelector('summary')||el).focus({preventScroll:true})
+ el.focus({preventScroll:true})
  el.scrollIntoView({block:'start'})
+}
+// Group review destinations by the learner's task. Only show activities that
+// actually have questions due, keeping empty bookmark shelves easy to find.
+function reviewLinks(links){
+ return '<div class="plan reviewLinks">'+map(links,([label,path,hint,count])=>
+  `<a class="unitLine" data-route href="#/${path}"><span>${label}${hint?'<small>'+hint+'</small>':''}</span>${count?'<b class="reviewCount">'+count+'</b>':''}</a>`)+'</div>'
 }
 function reviewHub(q=''){
  visit('review'+querySuffix(q),'المراجعة')
- let pending=st.trials.daily&&!st.trials.daily.done||dueToday().length
- show(1,`<div class="focus"><h1>المراجعة</h1>
- <label class="searchLabel" for="reviewQuery">ابحث عن درس، شاخصة أو مصطلح</label><input type="search" id="reviewQuery" aria-label="بحث في المراجعة" placeholder="جرّب «الوقوف والتوقّف»" oninput="reviewSearch(this.value);setFilter(this.value,'review')">
+ const dailyOpen=st.trials.daily&&!st.trials.daily.done
+ const pending=dailyOpen||dueToday().length
+ const again=flagged().length
+ const summary=st.revised.length?'راجعت '+st.revised.length+' من '+finalSteps.length:'الشاخصات والأرقام والمواقف في مكان واحد'
+ const today=st.wrong.length?btn('راجع أخطائي ('+st.wrong.length+')','mistakes()','primary wide'):''
+ const drill=pending?btn(dailyOpen?'كمّل مراجعة اليوم':'مراجعة اليوم ('+dueToday().length+')','daily()',today?'soft wide':'primary wide'):
+   due().length?btn('راجع أسئلة إضافية ('+due().length+')','daily(true)','soft wide'):''
+ show(1,`<div class="focus reviewHub"><h1>المراجعة</h1>
+ <label class="searchLabel" for="reviewQuery">ابحث عن درس، شاخصة أو مصطلح</label>
+ <input type="search" id="reviewQuery" aria-label="بحث في المراجعة" placeholder="مثلاً، الفرق بين الوقوف والتوقّف" oninput="reviewSearch(this.value);setFilter(this.value,'review')">
  <div id="reviewMatches"></div>
  <div id="reviewMenu">
- ${flagged().length?btn('↻ أجزاء بدها مراجعة ('+flagged().length+')','revisionIndex(true)','wide flagged'):''}
- ${st.wrong.length?btn('راجع أخطائي ('+num(st.wrong.length)+')','mistakes()','primary wide'):''}
- ${!pending&&due().length?btn('جولة إضافية للمراجعة ('+due().length+')','daily(true)','textAction wide'):''}
- ${pending?btn(st.trials.daily&&!st.trials.daily.done?'كمّل مراجعة اليوم':'مراجعة اليوم','daily()',st.wrong.length?'soft wide':'primary wide'):''}
- <div class="plan">${map([
- ['أفكاري المحفوظة ('+savedIdeas().length+')','البطاقات اللي حفظتها من الدروس، مع الشرح والرسومات','review/ideas'],
- ['أسئلتي المحفوظة ('+savedIds().length+')','كل سؤال حفظته من الدروس والامتحانات','review/saved'],
- ['قبل الامتحان','راجع كل مجموعات الشاخصات والأرقام وتفاصيل المنهاج','review/final'],
- ['مصطلحات متشابهة','الوقوف والتوقّف، التجاوز والعبور، وكلمات ثانية','compare/words'],
- ['شاخصات متشابهة','قارن بين الرسمتين وشوف شو بتغيّر بالمعنى','compare/signs'],
- ['المراجعة بالصور','كل الرسومات والمواقف المتحرّكة حسب الدرس','scenes'],
- ['الشاخصات','شوف الشاخصات حسب الشكل أو المعنى','signs'],
- ['افهم السؤال','كيف «لا يجوز» و«ما عدا» بغيّروا المطلوب؟','compare/questions'],
- ['السرعات والأرقام','قارن المسافات والسرعات بالرسومات','compare/numbers'],
- ['المصطلحات','ابحث عن معنى كلمة','glossary'],
- ['الاستدارة لليسار','4 رسومات لتتبّع المسلك','turns'],
- ['مراجعة إضافية','تفاصيل من المنهاج','extra'],
- ['المراجع','الكتب وامتحانات المدارس وطريقة حساب التكرار','references']
- ],([title,hint,path])=>`<a class="unitLine" href="#/${path}" data-route><span>${title}<small>${hint}</small></span>←</a>`)}</div></div></div>`)
+ ${today||drill?'<div class="reviewTasks">'+today+drill+'</div>':''}
+ <section><h2>محفوظاتي</h2>${reviewLinks([
+  ['أسئلتي المحفوظة','review/saved','',savedIds().length],
+  ['الشروحات المحفوظة','review/ideas','',savedIdeas().length]
+ ])}</section>
+ <section><h2>استعدّ للامتحان</h2>
+ ${reviewLinks([
+  ['ملخّص قبل الامتحان','review/final',summary],
+  ['تدريب قصير','review/quick','أسئلة متنوّعة، شاخصات أو مفترقات'],
+  ['افهم السؤال','compare/questions','كيف بتغيّر «لا يجوز» و«ما عدا» معنى السؤال؟']
+ ])}
+ ${again?btn('الأجزاء اللي علّمتها للمراجعة ('+again+')','revisionIndex(true)','wide flagged'):''}</section>
+ <section><h2>مقارنات</h2>${reviewLinks([
+  ['مصطلحات متشابهة','compare/words','الوقوف والتوقّف، التجاوز والعبور'],
+  ['شاخصات متشابهة','compare/signs','شو الفرق بين الرسمتين؟'],
+  ['السرعات والأرقام','compare/numbers','جداول المسافات والسرعات مع الرسومات'],
+  ['الاستدارة لليسار','turns','4 رسومات بتوضّح من أيّ مسلك لأيّ مسلك']
+ ])}</section>
+ <section><h2>تصفّح حسب الموضوع</h2>${reviewLinks([
+  ['المراجعة بالصور','scenes','رسومات الدروس والمواقف المتحرّكة'],
+  ['المصطلحات','glossary'],
+  ['الشاخصات','signs'],
+  ['مراجعة إضافية','extra','مواقف من المنهاج'],
+  ['المراجع','references','الكتب وامتحانات المدارس']
+ ])}</section>
+ </div></div>`)
  $('reviewQuery').value=q
  reviewSearch(q)
+}
+// Inline onclick resolves "all" to document.all before our question bank.
+function junctionPractice(){
+ start(all.slice(36,42),'رسومات المفترقات')
+}
+function quickPracticeHub(){
+ visit('review/quick','تدريب قصير')
+ const current=st.shortRun
+ show(history.state?.fromExam?3:1,`<div class="focus shortPractice"><h1>تدريب قصير</h1>
+ ${current?`<div class="card"><h2>${current.title}</h2><p>وصلت للسؤال ${current.pos+1} من ${current.items.length}</p>${btn('كمّل التدريب القصير','resume(true)','primary wide')}</div><h2>تدريب جديد</h2>`:''}
+ <p>اختار موضوع لتبدأ. بعد كل سؤال بتشوف الجواب والسبب.</p>
+ <div class="plan reviewLinks">
+ ${btn('5 أسئلة متنوّعة','quick()','unitLine')}
+ ${btn('10 أسئلة عن الشاخصات','testSigns(-1)','unitLine')}
+ ${btn('6 أسئلة عن المفترقات','junctionPractice()','unitLine')}
+ </div></div>`)
 }
 // Try each possible conjunction separately. In «مسافة الوقوف ومسافة الفرملة»
 // the first و belongs to وقوف, while the second joins the two terms.
@@ -202,7 +248,7 @@ function reviewSearch(value){
   ${items.length>3&&path?`<a data-route href="#/${path}${querySuffix(value)}">كل النتائج (${items.length}) ←</a>`:''}</div>
   <div class="plan">${map(items.slice(0,3),render)}</div>${!path&&items.length>3?'<details class="moreSearch"><summary>كل النتائج ('+items.length+')</summary>'+map(items.slice(3),render)+'</details>':''}</section>`:''
  out.innerHTML=reviewComparison(q)+section('المصطلحات',terms,'glossary',({row})=>`<button class="unitLine" aria-haspopup="dialog" onclick="openTerm(${termList.indexOf(row)},event)"><span>${row[0]}</span>التعريف ←</button>`)+
-  section('الدروس',lessons,'',({x})=>`<a class="unitLine" href="#/${lessonPath(x.i,x.j)}" data-route><span>${x.q[1]}<small>الدرس ${x.i+1} — الفكرة ${x.j+1}</small></span>←</a>`)+
+  section('الدروس',lessons,'',({x})=>`<a class="unitLine" href="#/${lessonPath(x.i,x.j)}" data-route><span>${x.q[1]}<small>الدرس ${x.i+1} — الشرح ${x.j+1}</small></span>←</a>`)+
   section('الشاخصات',found,'signs',x=>`<button class="unitLine" aria-haspopup="dialog" onclick="signZoom(${x.k})">${img(x.k)}<span>${x.name}</span>←</button>`)
   ||'<p role="status">ما لقينا نتيجة. جرّب كلمة واحدة مثل «وقوف» أو «مفترق».</p>'
 }

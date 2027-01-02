@@ -119,7 +119,7 @@ nav a{font-size:15px;color:#47635d;text-decoration:none;font-weight:700;border-r
  .shapeRule .cue{font-size:16px}
 }
 nav{gap:7px}nav a{border:1px solid #bdcec4;min-height:44px;display:grid;place-items:center;background:#fff;color:#174a40;font-size:16px;padding:8px 20px}
-nav .on,.choiceGrid [aria-current]{background:#07604e;color:white;border-color:#07604e}
+nav .on{background:#07604e;color:white;border-color:#07604e}
 .plan{border:1px solid #d2dfd8;border-radius:20px;overflow:hidden;background:white}
 .plan>*+*,.phase .unitLine{border-top:1px solid #dee7e1}
 .phase summary,.unitLine{width:100%;display:flex;align-items:center;gap:14px;padding:17px 22px;background:white;min-height:60px;text-align:right;font-weight:700;border-radius:0;text-decoration:none;color:#143e36;margin:0}
@@ -138,12 +138,6 @@ nav .on,.choiceGrid [aria-current]{background:#07604e;color:white;border-color:#
 .progressBox h2{margin:0;font-size:22px}
 .progressBox b{font-size:16px}
 .progressBox small{font-size:14px}
-.choiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0 22px}
-.choiceGrid a{display:flex;align-items:center;gap:13px;padding:14px 16px;line-height:1.45;border-radius:15px;border:1px solid #87ad9d;background:white;font-weight:700;font-size:17px;text-decoration:none;box-shadow:0 3px 0 #c2d7cb;color:#174a40}
-.choiceGrid a[aria-current]{background:#07604e;color:white;border-color:#075343;box-shadow:0 3px 0 #054334}
-.choiceGrid svg{width:24px;height:24px;flex:none}
-.choiceGrid span{flex:1}
-.choiceGrid b{font-size:22px}
 a[data-route],.phase summary,.unitLine{transition:background-color .15s,box-shadow .15s,transform .15s}
 a[data-route]:active,.phase summary:active{transform:translateY(2px);box-shadow:none}
 @media(hover:hover){.phase summary:hover,.unitLine:hover,a[data-route]:hover:not([aria-current]){background:#ecf8f2;box-shadow:inset 0 0 0 2px #629985}}
@@ -162,12 +156,10 @@ nav a{padding:6px;font-size:15px;border-radius:12px}
 .hero h1{font-size:25px;margin:4px 0}
 .hero p{margin:4px 0}.hero .go{margin-top:10px}
 .phase summary,.unitLine{padding:13px 12px;gap:9px;font-size:15px}
-.choiceGrid{gap:10px}.choiceGrid a{gap:7px;padding:11px 8px;font-size:15px;min-height:65px}
-.choiceGrid svg{width:20px;height:20px}.choiceGrid b{font-size:17px}
 .tag{font-size:13px;padding:3px 6px}
 .cardSteps{gap:5px}
 }
-@media(max-width:365px){.cardSteps{grid-template-columns:repeat(3,1fr)}.choiceGrid{grid-template-columns:1fr}.choiceGrid a{min-height:49px}}
+@media(max-width:365px){.cardSteps{grid-template-columns:repeat(3,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 #terms summary bdi{background:#e2f2e9;color:#125744;border-radius:8px;padding:3px 8px;margin-inline:6px;font-size:16px}
@@ -890,6 +882,127 @@ button.saveIdea{display:inline-flex;align-items:center;justify-content:center;fl
  content:"↻";clip-path:none;background:none;width:auto;height:auto;font:28px/1 Arial,sans-serif;transform:none
 }
 .motion .driveTools .restart{min-width:44px;min-height:44px}
+/* Open topic lists, with headings outside the clickable lesson rows. */
+.progressBox .planJump{
+ width:auto;max-width:52%;margin:0;min-height:46px;
+ font-size:16px
+}
+.progressBox .row{margin-bottom:12px}
+.progressBox small{display:block;line-height:1.7}
+.topicHeading{
+ display:flex;align-items:center;justify-content:space-between;gap:14px;
+ font-size:22px;line-height:1.55;margin:30px 2px 12px;scroll-margin-top:14px
+}
+.topicHeading small{white-space:nowrap;font-weight:700;font-size:15px}
+.phase .unitLine:first-child{border-top:none}
+.phase .unitLine .num.repeat{font-size:17px}
+.phase .unitLine.here small{color:#77510b;font-weight:700}
+.phase .unitLine:not(.here) .num.done+span small{color:#075a4d}
+.plan + .bookDownload{margin-block-start:24px}
+@media(max-width:540px){
+ .topicHeading{font-size:18px;gap:10px;margin-block:24px 10px}
+ .progressBox .planJump{font-size:14px}
+ .progressBox h2{font-size:20px}
+ .topicHeading small{font-size:14px}
+}
+
+.courseIntro{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ gap:6px 12px;width:100%;margin-top:18px;padding:13px 16px;
+ text-align:start;background:white;border:1px solid #9dbdb3
+}
+.courseIntro b{display:flex;align-items:center;gap:7px;color:#075b4a;background:#e5f4ec;border-radius:10px;padding:7px 12px}
+.courseIntro .backIcon{transform:rotate(180deg)}
+.readingLesson #readCount{margin-inline-start:6px}
+@media(max-width:520px){
+ .readingLesson #readCount{display:block;margin:0;font-size:12px}
+ .readingLesson .readBar .row button{padding-inline:5px}
+}
+.hero .welcome small,.lessonHead small{display:block;text-wrap:balance}
+
+.examPanel,.examStart .note,.examExtras,.examLog{max-width:680px;margin-inline:auto}
+.examPanel h1{font-size:clamp(1.45rem,4vw,2rem);margin:8px 0 18px}
+.examPanel :is(small,.examChoice small),.examLog small{display:block;line-height:1.65;font-weight:400}
+.examPanel [hidden]{display:none}
+.examChoice{display:block;width:100%;text-align:start;padding:16px 18px;margin-top:12px;background:white;color:#163f37;border:1px solid #9fbbae;border-radius:var(--control-radius)}
+.examChoice small,.examLog small{margin-top:5px;color:#445d54}
+.examChoice:hover,.examLog button:hover,.modelPickerGrid button:hover{background:#edf6ef;border-color:#08644f}
+.examExtras{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin-block:12px}
+.examExtras a{display:flex;align-items:center;gap:7px;min-height:48px;font-size:1rem;font-weight:700;color:#065745;text-decoration:none;padding-inline:4px}
+.examExtras a:hover,.examExtras a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.examLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.examPanel #modelPicker h2{font-size:18px;margin:20px 0 10px}
+.modelPickerGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.modelPickerGrid button{min-width:44px;min-height:46px;padding:6px 0;border:1px solid #a7bfb3;background:white;color:#134139;font-weight:700}
+.modelPickerGrid button[aria-pressed="true"]{color:white;background:#00624e;box-shadow:0 0 0 2px white,0 0 0 4px #00624e}
+#previousModel:not(:empty),#timerHint{margin-block:12px}
+.examPanel #timeBox{flex-wrap:wrap;gap:10px}
+.examPanel #timeBox select{min-height:46px}
+#examSummary:not(:empty){background:#edf6ef;color:#124338;font-weight:700;padding:10px 14px;border-radius:var(--control-radius);margin-block:18px 12px;line-height:1.8;font-size:16px}
+.examPanel #launch:disabled{opacity:1;background:#e3eae6;color:#435850;cursor:not-allowed}
+.examLog{display:grid;gap:10px}
+.examLog .modelReview{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;text-align:start;text-decoration:none;border:1px solid #bdd2c8;border-radius:var(--control-radius)}
+.examLog b{white-space:nowrap}
+@media(max-width:350px){.modelPickerGrid{grid-template-columns:repeat(4,1fr)}}
+
+/* Keep the same reading order on mobile and desktop. */
+.reviewHub #reviewMenu:not([hidden]){
+ display:grid;gap:24px;align-items:start;margin-top:24px
+}
+.reviewHub #reviewMenu section{min-width:0;margin:0}
+.reviewHub #reviewMenu h2{font-size:20px;margin:0 0 10px}
+.reviewHub #reviewMenu .plan{margin:0}
+.reviewHub #reviewMenu .unitLine,.shortPractice .unitLine{
+ display:flex;gap:12px;padding:13px 16px;min-height:56px;line-height:1.55
+}
+.reviewLinks .unitLine::after{
+ content:"";flex:none;width:8px;height:8px;
+ border:solid #306956;border-width:0 0 2px 2px;
+ transform:rotate(45deg);margin-inline-start:auto;margin-inline-end:2px
+}
+.reviewLinks .unitLine small{margin:3px 0 0}
+.reviewCount{color:#085846;background:#e1f3e9;min-width:30px;padding:3px 8px;border-radius:10px;text-align:center;font-size:15px}
+.reviewHub .reviewTasks{display:flex;flex-wrap:wrap;gap:12px;grid-column:1/-1}
+.reviewHub .reviewTasks .wide{margin:0;flex:1 1 250px}
+.reviewHub .flagged{margin:12px 0 0}
+.shortPractice .unitLine{font-size:17px}
+@media(min-width:760px){
+ .reviewHub #reviewMenu:not([hidden]){grid-template-columns:1fr 1fr}
+}
+
+/* Room for all four Arabic destinations and the RTL return icon. */
+@media(max-width:760px){
+ .top #nav{grid-template-columns:1fr 1.24fr 1.11fr 1.26fr;gap:4px}
+ .top #nav a{font-size:clamp(13px,3.9vw,16px);padding-inline:1px;white-space:nowrap}
+}
+@media(min-width:761px) and (max-width:1000px){
+ .top #nav a{padding-inline:8px;font-size:14px}
+ .top .brand{font-size:17px}
+}
+#main .backControl,#main .reviewNav a:has(.backIcon){
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ border:1px solid #abc5ba;background:white;color:#095c4c;
+ min-height:44px;min-width:44px;line-height:1.45;padding:8px 13px;
+ font-size:15px;font-weight:700;text-decoration:none;box-shadow:none;
+}
+#main .backControl:hover,#main .reviewNav a:has(.backIcon):hover{background:#e6f3ea;border-color:#076754}
+#main .backIcon{flex:none;width:20px;height:20px;pointer-events:none}
+@media(max-width:480px){
+ #main .backControl,#main .reviewNav a:has(.backIcon){padding:7px 9px;gap:4px;font-size:14px}
+ #main .backIcon{height:17px;width:17px}
+}
+#main select:not([multiple]):not([size]){
+ appearance:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23095c4c' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:left 12px center;
+ padding-inline:12px 40px;min-height:44px;text-overflow:ellipsis;cursor:pointer
+}
+@media(forced-colors:active){
+ #main select:not([multiple]):not([size]){appearance:auto;background-image:none;padding-inline:8px}
+}
+#main :is(button,a,select,input):focus-visible,.top :focus-visible{outline:3px solid #0067a0;outline-offset:3px}
+.siteLinks{border-top:1px solid #d8e2da;margin-top:24px;background:white}
+body:has(#nav a.on) #main:not(:has(.hero,.reviewHub)) + .siteLinks{display:none}
 </style>
 <header><div class="top"><button class="brand" onclick="home()"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="15" fill="#0a6956"/><path d="M7 38 19 10h10l12 28" fill="#ffcf5a"/><path d="M24 12v26" stroke="#0a6956" stroke-width="3" stroke-dasharray="6 4"/></svg>تؤوريا الخصوصي في فلسطين</button><nav id="nav"></nav></div></header>
 <main id="main"></main>
@@ -1244,9 +1357,9 @@ let x=a?190:240,y=b?144:94
 return '<svg viewBox="0 0 360 218" style="width:100%"><rect width="360" height="218" fill="#dfedda" rx="13"/><path fill="#42585f" d="M164 0h104v218H164ZM0 68H360V172H0Z"/><path d="M216 0V68M216 172V218M0 120H164M268 120H360" stroke="white" stroke-width="2" stroke-dasharray="7 5"/>'+vehicle(x,194,0,green)+vehicle(35,y,-90,green)+'<path stroke="#67f9b9" stroke-width="4" fill="none" d="M'+x+' 169Q'+x+' '+y+' 146 '+y+'H65l11-9m-11 9 11 9"/><path d="M'+(a?'240 210v-32l-7 8m7-8 7 8':'190 178v32l-7-8m7 8 7-8')+' M'+(b?'122 94H86l8-8m-8 8 8 8':'86 144h36l-8-8m8 8-8 8')+'" fill="none" stroke="#fff" stroke-width="3"/></svg>'}
 const turnCases=[[0,0,'من اتجاهين إلى اتجاهين','ابدأ قرب خطّ الوسط من جهتك. ادخل يمين الشارع الجديد.'],[0,1,'من اتجاهين إلى اتجاه واحد','ابدأ قرب خطّ الوسط من جهتك. ادخل أقصى يسار الشارع الجديد.'],[1,0,'من اتجاه واحد إلى اتجاهين','ابدأ من أقصى اليسار. ادخل يمين الشارع الجديد.'],[1,1,'من اتجاه واحد إلى اتجاه واحد','ابدأ من أقصى اليسار. ادخل أقصى يسار الشارع الجديد.']]
 function bends(){return '<p>ابدأ من أسفل الرسم وتتبّع المركبة وهي بتلفّ يسار. السهم الأبيض ببيّن اتجاه السير بالمسلك الثاني. بكل شارع مسلكين، وما في أسهم خاصة بتحدّد مسار الاستدارة.</p><div class="grid">'+map(turnCases,([a,b,h,t])=>'<div class="card"><b>'+h+'</b>'+bend(a,b)+'<div>'+t+'</div></div>')+'</div><div class="note">إذا في أسهم بتحدّد مسار الاستدارة، اتّبعها. إذا في أكثر من مسلك باتجاهك، ابدأ من أقصى اليسار ضمن مسالكك. وإذا الشارع الجديد فيه أكثر من مسلك باتجاهك، ادخل المسلك الأيسر من مسالكك.</div>'}
-function turns(){visit('turns','الاستدارة');show(1,'<h2>الاستدارة لليسار بأربع رسومات</h2>'+bends()+btn('جرّب درس الاستدارة','lesson(13,0)','primary wide'))}
+function turns(){visit('turns','الاستدارة');show(1,'<h1>الاستدارة لليسار بأربع رسومات</h1>'+bends()+btn('جرّب درس الاستدارة','lesson(13,0)','primary wide'))}
 function numbers(){return '<div class="grid">'+map([['50 — 80 — 110 كم/س','حدود الخصوصي بالترتيب، طريق بلدية عادية، خارج المدن بطريق عادية، طريق سريعة. التزم بالتحديد الخاص وخفّف حسب الظروف.'],['25 كم/س','السرعة القصوى بشارع مختلط.'],['12 متر','لا تصفّ ضمن 12 متر قبل مفترق أو ممرّ مشاة أو خط توقّف بالحالة العادية.'],['20 متر','منع الوقوف قبل ملتقى السكّة وبعده. عند محطّة حافلات بلا تخطيط، نفس المسافة قبل الشاخصة وبعدها. مقابل المحطّة، نفس المنع إذا عرض الطريق أقلّ من 12 م.'],['4 أمتار','إذا لزم تتوقّف عند السكّة وما في خطّ توقّف ولا حاجز، اترك 4 م على الأقل قبل أقرب قضيب.'],['40 سم','أقصى بُعد للعجلات القريبة عن حافة الرصيف بالوقوف الموازي.'],['100 متر','مسافة الرؤية لمثلث التحذير. وهو كمان أقل مسافة خلف مركبة أمن بمهمّة لسائق عادي غير مرتبط فيها.'],['ثانيتان على الأقل','تقدير عملي للفاصل بطريق جافّة وظروف جيّدة. زيد الفاصل بالمطر والضباب.'],['24 ساعة','أقصى مهلة لإبلاغ أقرب مركز شرطة عند إلحاق الضرر بمركبة وصاحبها غائب. اترك إشعاراً خطياً بالبيانات وبلّغ فوراً.'],['ردّ الفعل + الفرملة','مسافة الوقوف من ملاحظة الخطر للتوقّف التام. مثال، 10 أمتار قبل الضغط و15 بعده، المجموع 25 متراً.']],([s,t])=>'<div class="card"><h3>'+s+'</h3>'+t+'</div>')+'</div>'}
-function digits(){visit('numbers','الأرقام');show(1,'<h2>أرقام بدها تركيز</h2>'+numbers()+btn('راجع درس السرعة','lesson(15,0)','primary wide'))}
+function digits(){visit('numbers','الأرقام');show(1,'<h1>أرقام بدها تركيز</h1>'+numbers()+btn('راجع درس السرعة','lesson(15,0)','primary wide'))}
 const words=['الطريق','الشارع','المسلك'],colors=['#733f9c','#0b628e','#006447']
 function sketch(n){
 let y=[3,40,89][n],h=[168,98,49][n]
@@ -1272,7 +1385,7 @@ const bonus=[
 ['تغيير العجلة','بعد تثبيت المركبة بمكان آمن وإنزال الركاب، رخِّ البراغي قليلاً قبل الرفع. بعد تركيب العجلة شدّ مبدئياً، نزّل المركبة ثم أكمل الشدّ حسب تعليمات المصنّع.','ص 49'],
 ['الخطوط الفاصلة','الخطّ الأبيض المتقطّع فيه فراغات. بتقدر تعبره للتجاوز إذا كان مسموح وآمن، أو لتنفيذ أمر قانوني. الخطّ الفاصل المتواصل ما فيه فراغات، وممنوع تقطعه. إذا شفت خطّين متواصلين جنب بعض، هاد خطّ فاصل متواصل مزدوج. خليك عَ يمينه وما تعبره.','منهاج الشاخصات، ص 34، رقم 801 و803']]
 function bonusView(rows=bonus){return '<div class="grid">'+map(rows,([h,t,r])=>'<div class="card"><h3>'+h+'</h3>'+highlight(t)+'<br><small>'+r+'</small></div>')+'</div>'}
-function detailsPage(){visit('extra','مراجعة إضافية');show(1,'<h2>مراجعة إضافية من المنهاج</h2>'+bonusView()+btn('ارجع للدروس','home()','primary wide'))}
+function detailsPage(){visit('extra','مراجعة إضافية');show(1,'<h1>مراجعة إضافية من المنهاج</h1>'+bonusView()+backButton('المراجعة','reviewHub()'))}
 
 const groups=[
 ['الطريق والشارع والمسلك',[['الطريق','كل المساحة، بما فيها الرصيف.'],['الشارع','الجزء المخصّص لسير المركبات.'],['المسلك','جزء من الشارع بعرض صفّ واحد من المركبات.']],'الرصيف المخصّص للمشاة جزء من شو؟',0,'الرصيف جزء من الطريق ومخصّص للمشاة. الشارع للمركبات، وفيه هون مسلكان.'],
@@ -1385,29 +1498,12 @@ function lessonNumbers(id,withArt=true){
 }
 function compactTable([h,c,tip,...rows],visual=''){return `<div class="card compare"><h3>${h}</h3><table><thead><tr><th>الحالة</th><th>${c}</th></tr></thead><tbody>${map(rows,([a,b])=>`<tr><td>${highlight(a)}</td><td>${highlight(b)}</td></tr>`)}</tbody></table><small>${ruleWords(tip)}</small>${typeof visual==='string'?visual:''}</div>`}
 const compareLabels=['السرعات والأرقام','مصطلحات متشابهة','شاخصات متشابهة','افهم السؤال']
-const compareIcons=['M3 18a10 10 0 1 1 18 0H3ZM12 15l5-6M6 13h1M12 8v1','M12 6Q6 3 2 5v14q5-2 10 1 5-3 10-1V5q-4-2-10 1v14','M12 2 1 21h22ZM12 9v5M12 17v.3','M5 3h14v18H5ZM9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17v.2']
 function comparePage(section=0){
 visit('compare/'+sections[section],compareLabels[section])
-show(1,`<div class="focus"><div class="row"><h2>انتبه للفرق</h2></div>
-<div class="choiceGrid">${map(compareLabels,(t,i)=>`<a href="#/compare/${sections[i]}" data-route ${i===section?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${compareIcons[i]}"/></svg><span>${t}</span><b>${i===section?'✓':'←'}</b></a>`)}</div>
-<div id="compareContent">${[()=>`<div id="jump0">${illustratedTables()}</div>`,()=>`<div id="wordList"><h2 id="jump1">مصطلحات متشابهة</h2>${wordShortcuts()}${orderedComparisons()}</div>`,()=>`<h2 id="jump2" class="section">شاخصات متشابهة</h2>${pairsView()}`,()=>`<h2 id="jump3">افهم السؤال</h2>${wordingPractice()}<div class="card"><h3>تذكير بطريقة السؤال</h3>${explain('يُمنع=دوّر على الفعل الممنوع، حتى لو باقي الخيارات تصرّفات سليمة.|يجوز=يعني مسموح. انتبه للشروط بالسؤال. «يجب» معناها لازم تعمله.|جميع الإجابات صحيحة=افحص كل خيار لحاله. إذا في خيار واحد غلط، استبعد «جميع الإجابات صحيحة».|قبل أو بعد=ارسم اتجاه السير بإصبعك قبل اختيار المسافة.|يمين أو يسار=تخيّل حالك محلّ السائق ووجهك باتجاه السير، وحدّد يمينك ويسارك.|ما الذي ينهي المفعول؟=دوّر على نهاية الحكم، مش على معنى الشاخصة.')}<details open><summary>من وين جت الأمثلة؟</summary>فحص نصوص الأسئلة والخيارات في الأهلية وركن رام الله. مثال من الركن، سؤال 207 عن الطريق والسبيل، و282 عن منع الوقوف قبل خطّ التوقّف. وفي الأهلية 88 عن رمزي الدرّاجة و106 عن منع دخول كل المركبات أو الآلية فقط. ترتيب الأسئلة ممكن يتغيّر. اعتمدنا الشرح من المنهاج والقانون.</details></div>`][section]()}</div>
+show(1,`<div class="focus"><h1>${compareLabels[section]}</h1>
+<div id="compareContent">${[()=>`<div id="jump0">${illustratedTables()}</div>`,()=>`<div id="wordList">${wordShortcuts()}${orderedComparisons()}</div>`,()=>`${pairsView()}`,()=>`${wordingPractice()}<div class="card"><h3>تذكير بطريقة السؤال</h3>${explain('يُمنع=دوّر على الفعل الممنوع، حتى لو باقي الخيارات تصرّفات سليمة.|يجوز=يعني مسموح. انتبه للشروط بالسؤال. «يجب» معناها لازم تعمله.|جميع الإجابات صحيحة=افحص كل خيار لحاله. إذا في خيار واحد غلط، استبعد «جميع الإجابات صحيحة».|قبل أو بعد=ارسم اتجاه السير بإصبعك قبل اختيار المسافة.|يمين أو يسار=تخيّل حالك محلّ السائق ووجهك باتجاه السير، وحدّد يمينك ويسارك.|ما الذي ينهي المفعول؟=دوّر على نهاية الحكم، مش على معنى الشاخصة.')}<details open><summary>من وين جت الأمثلة؟</summary>فحص نصوص الأسئلة والخيارات في الأهلية وركن رام الله. مثال من الركن، سؤال 207 عن الطريق والسبيل، و282 عن منع الوقوف قبل خطّ التوقّف. وفي الأهلية 88 عن رمزي الدرّاجة و106 عن منع دخول كل المركبات أو الآلية فقط. ترتيب الأسئلة ممكن يتغيّر. اعتمدنا الشرح من المنهاج والقانون.</details></div>`][section]()}</div>
 <small>راجع منهاج الخصوصي ص 7–9، 15، 19، 23–32، 35، 38، 42–43، 49. ومنهاج الشاخصات ص 10 و20–21 و30، واللائحة 216–218، وجدول السرعات بتعديل 2017.</small>${btn('المراجع','refs()','soft wide')}</div>`)}
 function streak(){return readyIds().length}
-function readinessLine(){
- return `<p class="readinessLine"><strong>سلسلة الجاهزية — ${streak()} من 5</strong> ${btn('كيف بنحسبها؟','explainReadiness()','textAction')}</p>`
-}
-function explainReadiness(){
- practice()
- const target=$('readiness')
- target.focus({preventScroll:true})
- target.scrollIntoView({block:'center'})
-}
-function milestones(){
-let n=streak(),ready=n===5
-return `<div class="card" id="readiness" tabindex="-1"><div class="row"><h3>${ready?'حقّقت هدف الجاهزية!':'كيف بنحسب الجاهزية؟'}</h3><b>${num(n)} من 5</b></div>
-<div class="route">${map([1,2,3,4,5],v=>`<span class="${v<=n?'hit':''}">${v<=n?'✓':num(v)}</span>`)}</div>
-${ready?'<p>حقّقت 28 من 30 أو أكثر في 5 امتحانات ورا بعض بدون تصحيح فوري. حسب أدائك هون، أنت جاهز تجرّب نموذج خارجي جديد بدون مساعدة. إذا حافظت على مستواك، هاي إشارة منيحة للفحص الحقيقي.</p><a href="https://al-shawa.ps/Quiz/PrivateTest" target="_blank" rel="noopener">اختار نموذج جديد من الشوّا ↗</a>':'<p>اختار «محاكاة الامتحان». هدفك تجيب 28 من 30 أو أكثر في 5 امتحانات ورا بعض. إذا جبت أقلّ من 28، بتبدأ العدّ من جديد. تقدّمك بالدروس بضلّ محفوظ.</p>'}
-<small>هاد هدف تدريبي. كل امتحان عشوائي بنحسب، والنموذج المرقّم بنحسب مرّة وحدة ضمن نفس السلسلة. أقلّ من 28 بصفّر العدّ حتى لو كرّرت النموذج. الامتحان بنحسب لما تسلّم أو يخلص الوقت. التدريب بالتصحيح الفوري ومراجعة الأخطاء والأسئلة القصيرة ما بغيّروا العدّ. وزّع الامتحانات على أكثر من يوم.</small></div>`}
 function fresh(a,n,fn=x=>x.id){let rank=x=>{let i=st.history.findIndex(h=>h.items.some(y=>y.id===fn(x)));return i<0?100:i};return shuffle(a).sort((a,b)=>rank(b)-rank(a)).slice(0,n)}
 
 const sameIdea=[[5,27,38],[1,37+137],[2,69+137],[3,92+137],[4,63+137],[8,70],[9,42],[13,14,23],[15,16],[26,35],[29,47],[30,31,36,37],[32,41],[33,72+137],[34,40],[45,7+137],[50,51,52],[53,100],[54,56],[55,83,99],[60,61,62,63],[65,106],[66,67,68,71],[72,73],[74,77],[78,105],[79,80,81],[88,95],[94,119],[96,97],[108,109],[120,121],[122,123],[129,130]]
@@ -2629,54 +2725,108 @@ function fixedItems(n){
   return signItem(k,group=>group.sort((a,b)=>((a.k*53+k*13)%149)-((b.k*53+k*13)%149)))
  })
 }
-function examModes(selected){
- return `<div class="examModes">
- <a data-route href="#/exam" ${!selected?'aria-current="page"':''}>امتحان عشوائي</a>
- <a data-route href="#/exam/models" ${selected?'aria-current="page"':''}>نماذج مرقّمة (${modelBank.length})</a></div>`
+// Route history holds setup choices only. A real attempt starts solely on launch.
+function examShortcut(path,label,icon){
+ return `<a data-route href="#/${path}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>${label}</a>`
 }
-function modelInfo(n){
- const data=st.modelStats?.[n]
- if(!data)return '<small>ما حلّيته بعد</small>'
- return map(['mock','guided'],mode=>{
-  const r=data[mode]
-  return r?`<small>${mode==='mock'?'محاكاة':'تصحيح فوري'} — آخر علامة <b>${r.last}</b>، أفضل علامة <b>${r.best}</b> من 30</small>`:''
- })
+function modelList(){practice(0,true)}
+function practice(model=0,fixed=!!model){
+ expirePending()
+ const path=model?'exam/models/'+model:fixed?'exam/models':'exam'
+ // On Back, keep the chosen questions when switching between guided and mock.
+ const setup=document.querySelector('.examSetup')
+ if(restoring&&setup?.originPath===path)history.replaceState({...history.state,examDraft:setup.draft},'')
+ visit(path,model?modelLabel(model):'الامتحانات')
+ const x=st.open,expired=st.expired&&st.history[0]?.uid===st.expired
+ const resumeBlock=x&&!x.end?`<div class="note"><b>${x.model?modelLabel(x.model):'أسئلة عشوائية'}</b>
+  <small>جاوبت على ${x.ans.filter(a=>a!==null).length} من 30</small>
+  ${btn(x.guided?'كمّل التدريب':'كمّل الامتحان','resume()','primary wide')}</div>`:''
+ show(3,`<div class="focus practiceMenu examStart" data-model="${model}" data-fixed="${fixed}">
+ ${expired?'<div class="note">انتهى الوقت. '+btn('شوف النتيجة','review(0)','primary wide')+'</div>':''}
+ ${resumeBlock}
+ <div class="card examPanel"><small>1 من 2 · 30 سؤال${model?' · '+modelLabel(model):fixed?' · نموذج ثابت':''}</small>
+ <h1>${x?'كيف بدّك تحلّ المحاولة الجديدة؟':'كيف بدّك تحلّ؟'}</h1>
+ <button class="examChoice" id="instant" onclick="chooseExam(true)"><b>تدريب</b><small>بعد كل سؤال بتشوف الجواب والشرح. ما بتقدر تغيّر إجابتك.</small></button>
+ <button class="examChoice" id="mock" onclick="chooseExam(false)"><b>امتحان تجريبي</b><small>بتقدر تغيّر إجاباتك، والتصحيح بعد التسليم.</small></button></div>
+ <div class="examExtras">
+ ${examShortcut('review/quick','تدريب قصير','M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4')}
+ ${st.history.length?examShortcut('exam/history','نتائج الامتحانات','M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2'):''}</div></div>`)
+}
+function chooseExam(guided){
+ const {model,fixed}=document.querySelector('.examStart').dataset
+ examSetup(guided,history.state?.examDraft||{model:+model,source:fixed==='true'?'fixed':''},parseRoute(location.hash)[0])
+}
+function examSetup(guided,draft={},originPath=''){
+ expirePending()
+ const model=modelBank[draft.model-1]?Number(draft.model):0
+ const path='exam/setup/'+(guided?'guided':'mock')
+ visit(path,'اختيار الأسئلة',false,{originPath,examDraft:draft})
+ show(3,`<div class="focus practiceMenu">
+ ${backButton('تغيير طريقة الحلّ','backToExamMode()')}
+ <div class="card examPanel examSetup" data-guided="${guided}">
+ <small>2 من 2 · ${guided?'تدريب':'امتحان تجريبي'}</small>
+ <h1 tabindex="-1">أي أسئلة بدّك؟</h1>
+ <fieldset><legend class="examLabel">مصدر الأسئلة</legend>
+ <label><input id="random" type="radio" name="source" onchange="updateExamSetup()" ${draft.source==='random'?'checked':''}><span>اختارلي أسئلة عشوائية<small>30 سؤال من مواضيع مختلفة.</small></span></label>
+ <label><input id="fixed" type="radio" name="source" onchange="updateExamSetup()" aria-controls="modelPicker" ${draft.source==='fixed'?'checked':''}><span>بدي أختار نموذج<small>لكل نموذج نفس الأسئلة كل مرّة.</small></span></label></fieldset>
+ <div id="modelPicker" hidden><h2 id="numberTitle">اختار رقم النموذج</h2>
+ <div class="modelPickerGrid" role="group" aria-labelledby="numberTitle">
+ ${map(modelBank,(_,i)=>`<button aria-label="نموذج ${i+1}" aria-pressed="${model===i+1}" onclick="pickModel(this)" value="${i+1}">${i+1}</button>`)}
+ </div><div id="previousModel"></div></div>
+ ${guided?'':`<div class="row" id="timeBox"><label for="limit">الوقت</label><select id="limit" onchange="updateExamSetup()"><option value="0">بدون مؤقّت</option><option value="30" ${draft.time===30?'selected':''}>30 دقيقة</option><option value="40" ${draft.time===40?'selected':''}>40 دقيقة</option></select></div>
+ <small id="timerHint" hidden>المؤقّت بضلّه شغّال حتى لو طلعت. بنسلّم تلقائيًا لما يخلص الوقت، وكل سؤال فاضي علامته صفر وما بنضيفه لأخطائك.</small>`}
+ <div id="examSummary" role="status"></div>
+ <button id="launch" class="primary wide" disabled onclick="launchExam()"></button>
+ </div></div>`)
+ document.querySelector('.examSetup').originPath=history.state?.originPath
+ updateExamSetup()
+ document.querySelector('.examSetup h1').focus({preventScroll:true})
+}
+function pickModel(button){
+ for(const item of button.parentElement.children)item.setAttribute('aria-pressed',String(item===button))
+ updateExamSetup()
+}
+function updateExamSetup(){
+ const guided=document.querySelector('.examSetup').dataset.guided==='true'
+ const fixed=$('fixed').checked,source=fixed?'fixed':$('random').checked?'random':''
+ const model=Number(document.querySelector('#modelPicker [aria-pressed="true"]')?.value||0)
+ const time=Number($('limit')?.value??history.state?.examDraft?.time??0),valid=source==='random'||fixed&&model>0
+ const previous=st.modelStats?.[model]?.[guided?'guided':'mock']
+ $('modelPicker').hidden=!fixed
+ $('previousModel').innerHTML=previous?`<small>آخر علامة ${previous.last} من 30 · أفضل علامة ${previous.best} من 30</small>`:''
+ if(!guided)$('timerHint').hidden=!time
+ $('examSummary').textContent=valid?(fixed?modelLabel(model):'أسئلة عشوائية')+' · 30 سؤال · '+(guided?'تصحيح بعد كل سؤال':'تصحيح بعد التسليم · '+(time?time+' دقيقة':'بدون مؤقّت')):''
+ $('launch').disabled=!valid
+ $('launch').textContent=(guided?'ابدأ التدريب':'ابدأ الامتحان')+(fixed&&model?' بنموذج '+model:'')
+ const examDraft={source,model,time}
+ document.querySelector('.examSetup').draft=examDraft
+ history.replaceState({...history.state,examDraft},'')
+}
+function backToExamMode(){
+ if(history.state?.originPath)return history.back()
+ visit('exam','الامتحانات',true,{examDraft:history.state?.examDraft})
+ practice()
+}
+function launchExam(){
+ const {source,time,model}=history.state.examDraft
+ if(source!=='random'&&!(source==='fixed'&&modelBank[model-1]))return
+ const guided=document.querySelector('.examSetup').dataset.guided==='true'
+ exam(guided?0:time,guided,source==='fixed'?model:0)
 }
 function submissionInfo(x){
  const how=x.expired?'انتهى الوقت':x.ans.includes(null)?'تسليم مبكّر':''
  return [x.date,x.time&&'<bdi dir="ltr">'+x.time+'</bdi>',how].filter(Boolean).join(' — ')
 }
-function modelList(){
+function examHistory(){
  expirePending()
- visit('exam/models','النماذج المرقّمة')
- const count=modelBank.filter((_,i)=>st.modelStats?.[i+1]?.mock).length
- show(3,`<div class="focus modelPage"><h1>الامتحانات</h1>${examModes(true)}
- <p>ابدأ بنموذج 1 أو اختار أي رقم. كل نموذج فيه 30 سؤال ثابت، وترتيب الخيارات بتغيّر بكل محاولة.</p>
- <small>هاي نماذج تدريبية من بنك الموقع. بتقدر ترجع لأي نموذج بنفس رقمه.</small>
- ${st.expired&&st.history[0]?.uid===st.expired?'<div class="note">انتهى الوقت. '+btn('شوف النتيجة','review(0)','primary')+'</div>':''}
- ${st.open&&!st.open.end?btn('كمّل '+(st.open.model?modelLabel(st.open.model):'الامتحان العشوائي')+' ←','resume()','primary wide'):''}
- <div class="modelCount"><b>نماذج جرّبتها بالمحاكاة</b><b>${count} من ${modelBank.length}</b></div>${bar(count,modelBank.length)}
- <div class="modelRows">${map(modelBank,(_,index)=>{
-  const n=index+1,score=st.modelStats?.[n]?.mock?.last,current=st.open?.model===n
-  const status=current?'كمّل ←':score==null?'اختار ←':score>=25?'✓ نجحت':'أعِد النموذج'
-  const body=`<span><b>${modelLabel(n)}</b>${modelInfo(n)}</span><span class="modelStatus ${current||score==null?'':score>=25?'pass':'again'}">${status}</span>`
-  const recent=st.history.findIndex(h=>h.model===n)
-  const historyLink=recent>=0?btn('راجع آخر محاكاة','review('+recent+')','modelReview'):''
-  const row=current?`<button class="modelRow activeModel" onclick="resume()">${body}</button>`:`<a class="modelRow" data-route href="#/exam/models/${n}">${body}</a>`
-  return '<div>'+row+historyLink+'</div>'
- })}</div>
- <a data-route class="soft wide" href="#/exam">اختار امتحان عشوائي ←</a></div>`)
+ visit('exam/history','نتائج الامتحانات')
+ show(3,`<div class="focus practiceMenu">${backButton('رجوع للامتحانات','practice()')}
+ <h1>نتائج الامتحانات</h1>
+ ${st.history.length?`<p>آخر ${st.history.length===1?'امتحان تجريبي':'امتحانات تجريبية'}. اختار النتيجة عشان تراجع إجاباتك.</p>
+ <div class="examLog">${map(st.history,(x,i)=>`<button class="modelReview" onclick="review(${i})"><span>${x.model?modelLabel(x.model):'أسئلة عشوائية'}<small>${submissionInfo(x)}</small></span><b>${x.n} من 30</b></button>`)}</div>`:'<p>أوّل ما تسلّم امتحان تجريبي، بتلاقي نتيجتك هون.</p>'}</div>`)
 }
 function modelResultLink(x){
- if(!x.exam)return ''
- const ready=!x.guided&&streak()===5
- const next=x.model&&modelBank.map((_,i)=>(x.model+i)%modelBank.length+1).find(n=>n!==x.model&&!st.modelStats?.[n]?.mock)
- const fresh=ready?'<a class="newForm" href="https://al-shawa.ps/Quiz/PrivateTest" target="_blank" rel="noopener">جرّب امتحان من مدرسة الشوّا ↗</a>':
-  x.model&&!x.guided&&x.n>=28?next?`<a class="newForm" data-route href="#/exam/models/${next}">جرّب نموذج ${next} ←</a>`:'<a class="newForm" data-route href="#/exam">اختار امتحان عشوائي ←</a>':''
- if(!fresh&&!x.model)return ''
- return `<div class="modelResult">
- ${ready?'<small>وصلت لهدف الجاهزية. جرّب أسئلة بصياغة مختلفة وشوف إذا بتقدر تشرح السبب.</small>':x.repeated?'<small>الإعادة بتفيدك تثبّت اللي تعلّمته. هالنموذج محسوب بالسلسلة، وبتزيدها بنموذج مختلف.</small>':''}
- ${fresh}${x.model?`<a data-route href="#/exam/models/${x.model}">أعِد نموذج ${x.model}</a>`:''}</div>`
+ return x.model?`<div class="modelResult"><a data-route href="#/exam/models/${x.model}">أعِد نموذج ${x.model}</a></div>`:''
 }
 // Carry forward just the last five distinct successes. The six detailed
 // history entries can rotate out without losing older progress or bookmarks.
@@ -2707,7 +2857,7 @@ function correctionTarget(y){
 }
 function correctionLink(y){
  const {path,title}=correctionTarget(y)
- return `<a data-route class="switchModel" href="#/${path}">راجع ${y.i<0?'مجموعة الشاخصات':'الفكرة'} — ${title} ←</a>`
+ return `<a data-route class="switchModel" href="#/${path}">راجع ${y.i<0?'مجموعة الشاخصات':'الشرح'} — ${title} ←</a>`
 }
 function specificReview(errors){
  if(!errors.length)return ''
@@ -2772,7 +2922,7 @@ function savedAccess(){
 }
 function savedActions(){
  const n=savedIds().length
- if(!n)return '<p>وقت تحلّ سؤال وبدّك ترجعله، اضغط «احفظ السؤال». بتلاقيه هون حتى لو جاوبته صح.</p>'+btn('ارجع للمراجعة','reviewHub()','textAction')
+ if(!n)return '<p>وقت تحلّ سؤال وبدّك ترجعله، اضغط «احفظ السؤال». بتلاقيه هون حتى لو جاوبته صح.</p>'
  return btn('حلّ أسئلتي المحفوظة ('+Math.min(n,5)+') ←','savedDrill()','primary wide')+
  (n>5?'<small>كل جولة فيها 5 أسئلة. وبتقدر تختار أي سؤال من القائمة.</small>':'')
 }
@@ -2787,13 +2937,13 @@ function savedDrill(id){
 function saveRow(x,i,inResult=false){
  return `<article class="card storedItem"><div class="row"><small>السؤال ${i+1}</small>${bookmarkButton(x.id)}</div>
  ${questionArt(x)}<b>${x.q[3]}</b>
- ${inResult?'':btn('حلّ هالسؤال ←','savedDrill('+x.id+')','textAction')}
+ ${inResult?'':btn('حلّ هالسؤال','savedDrill('+x.id+')','textAction')}
  </article>`
 }
 function savedPage(){
  visit('review/saved','أسئلتي المحفوظة')
  show(1,`<div class="focus"><h1>أسئلتي المحفوظة (<span id="savedTotal">${savedIds().length}</span>)</h1>
- <p>بتضلّ محفوظة بهالمتصفّح حتى لو جاوبت صح. اضغط «إزالة» لما تخلص منها.</p>
+ <p>بتضلّ محفوظة بهالمتصفّح حتى لو جاوبت صح. اضغط «إلغاء الحفظ» عشان تشيل السؤال من القائمة.</p>
  <div id="savedActions">${savedActions()}</div>
  <div id="saveNotice" role="status"></div>
  <div class="savedList">${map(savedIds(),(id,i)=>saveRow(savedItem(id),i))}</div></div>`)
@@ -2818,7 +2968,7 @@ function ideaButton(key,onShelf){
 function syncIdeaButtons(){
  for(const b of document.querySelectorAll('.saveIdea')){
   const key=b.dataset.idea,active=st.ideaKeys?.includes(key)||false
-  const action=active?'إزالة من المحفوظات':'احفظ الفكرة'
+  const action=active?'إزالة من المحفوظات':'احفظ الشرح'
   b.setAttribute('aria-pressed',String(active))
   b.setAttribute('aria-label',action+' — '+ideaByKey.get(key).title)
   b.title=action
@@ -2848,22 +2998,22 @@ function toggleIdea(b){
  const message=$('ideaNotice')
  if(!message)return
  clearTimeout(ideaMessageTimer)
- message.textContent=adding?(mem?'انحفظت مؤقّتًا لحدّ ما تسكّر الصفحة.':'انحفظت في «المراجعة» ← «أفكاري المحفوظة»'):'انشالت من أفكاري المحفوظة'
+ message.textContent=adding?(mem?'انحفظ الشرح مؤقّتًا لحدّ ما تسكّر الصفحة.':'انحفظ الشرح في «المراجعة» ← «الشروحات المحفوظة»'):'انشال من الشروحات المحفوظة'
  ideaMessageTimer=setTimeout(()=>message.textContent='',3000)
 }
 function ideaOptions(){
- return '<option value="">اختار فكرة</option>'+map(savedIdeas(),x=>`<option value="${x.key}">درس ${x.i+1} — ${x.title}</option>`)
+ return '<option value="">اختار شرح</option>'+map(savedIdeas(),x=>`<option value="${x.key}">درس ${x.i+1} — ${x.title}</option>`)
 }
 function ideaJumpMenu(){
- return `<select id="ideaMenu" ${savedIdeas().length<2?'hidden':''} aria-label="انتقل لفكرة محفوظة" onchange="if(this.value){$('entry-'+this.value).scrollIntoView();this.value=''}">${ideaOptions()}</select>`
+ return `<select id="ideaMenu" ${savedIdeas().length<2?'hidden':''} aria-label="انتقل لشرح محفوظ" onchange="if(this.value){$('entry-'+this.value).scrollIntoView();this.value=''}">${ideaOptions()}</select>`
 }
 function ideasPage(){
- visit('review/ideas','أفكاري المحفوظة')
+ visit('review/ideas','الشروحات المحفوظة')
  const ideas=savedIdeas()
  show(1,`<div class="focus learn readingLesson ideaShelf">
- <h1>أفكاري المحفوظة (<span id="ideaCount">${ideas.length}</span>)</h1>
- <div id="emptyIdeas" ${ideas.length?'hidden':''}><p>لسّه ما حفظت أيّ فكرة. اضغط على رمز الحفظ ${bookmarkIcon} جنب عنوان الفكرة بالدرس، وبتلاقيها هون مع الرسم والشرح.</p>
- <a data-route href="#/" class="lessonLink">افتح خطّة الدراسة ←</a></div>
+ <h1>الشروحات المحفوظة (<span id="ideaCount">${ideas.length}</span>)</h1>
+ <div id="emptyIdeas" ${ideas.length?'hidden':''}><p>لسّه ما حفظت أيّ شرح. اضغط على رمز الحفظ ${bookmarkIcon} جنب العنوان بالدرس، وبتلاقي الشرح هون مع الرسمة.</p>
+ <a data-route href="#/" class="lessonLink">افتح الدروس</a></div>
  <div class="ideaEntries">${map(ideas,({i,j,title,key})=>`<section class="ideaEntry" id="entry-${key}">
  <div class="undoBar"><span>انشالت «${title}»</span><button type="button" class="undoIdea soft" data-idea="${key}" onclick="toggleIdea(this)">تراجع</button></div>
  <a class="ideaLesson" href="#/${lessonPath(i,0)}" data-route>الدرس ${i+1} — ${units[i][0]} ←</a>
@@ -2951,7 +3101,7 @@ function orderedComparisons(){
  return map(pairOrder,id=>{
   const lesson=comparisonPlace[id].i
   const section=phases.findIndex(([a,b])=>lesson>=a&&lesson<b)
-  const header=last===section?'':`<h2 class="pairChapter">الفصل ${section+1} — ${phases[section][2]}</h2>`
+  const header=last===section?'':`<h2 class="pairChapter">${phases[section][2]}</h2>`
   last=section
   return header+difference(id,false,true)+comparisonLink(id)
  })
@@ -3113,13 +3263,13 @@ function renderTimerNotice(){
  const homeLabel=document.querySelector('.welcome > small')
  const notice=document.createElement(homeLabel?'span':'div')
  notice.id='timerNotice'
- const counter='ضلّ <bdi dir="ltr" id="awayClock" role="timer"></bdi> لحدّ التسليم التلقائي. إذا جبت أقلّ من 28 بترجع سلسلة الجاهزية للصفر.'
+ const counter='ضلّ <bdi dir="ltr" id="awayClock" role="timer"></bdi> لحدّ التسليم التلقائي.'
  if(homeLabel){
   notice.innerHTML=' — '+counter
   homeLabel.append(notice)
  }else{
   notice.className='timerNotice note'
-  notice.innerHTML='<strong>المؤقّت شغّال حتى لو طلعت.</strong> '+(pending.model?modelLabel(pending.model)+' — ':'')+' '+counter+' '+btn('ارجع للامتحان','resume()',document.querySelector('.examSetup')?'primary':'textAction')
+  notice.innerHTML='<strong>المؤقّت شغّال حتى لو طلعت.</strong> '+(pending.model?modelLabel(pending.model)+' — ':'')+' '+counter+' '+btn('ارجع للامتحان','resume()',document.querySelector('.examStart')?'primary':'textAction')
   $('main').before(notice)
  }
  function refresh(){
@@ -3131,15 +3281,11 @@ function renderTimerNotice(){
   clearInterval(awayTimer)
   const y=scrollY
   if(homeLabel)home()
-  else if(document.querySelector('.modelPage'))modelList()
-  else if(document.querySelector('.examSetup')){
-   const guided=$('instant').checked,limit=$('limit').value
-   practice(+document.querySelector('.examSetup').dataset.model)
-   $('limit').value=limit
-   document.querySelector('input[name="mode"][value="'+(guided?'guided':'exam')+'"]').checked=true
-   setupMode(guided)
+  else if(document.querySelector('.examStart')){
+   const {model,fixed}=document.querySelector('.examStart').dataset
+   practice(+model,fixed==='true')
   }else{
-   notice.innerHTML='انتهى وقت المحاكاة. '+btn('شوف النتيجة','review(0)','soft')
+   notice.innerHTML='انتهى وقت الامتحان. '+btn('شوف النتيجة','review(0)','soft')
    const button=document.querySelector('#reviewMenu button[onclick="resume()"]')
    if(button)button.outerHTML=btn('انتهى الوقت — شوف النتيجة','review(0)','primary wide')
   }
@@ -3152,20 +3298,20 @@ function submitEarly(){
  if(!run?.exam||run.guided||run.n!==undefined)return
  if(run.end&&run.end<=Date.now())return finish()
  const blank=run.ans.filter(v=>v===null).length
- const accepted=confirm('ضلّ '+blank+' من 30 بدون إجابة. كل سؤال فاضي علامته صفر وما بنضيفه لأخطائك. النتيجة بتنحسب للجاهزية، وإذا كانت أقل من 28 بترجع السلسلة للصفر. بدك تسلّم هلّأ؟')
+ const accepted=confirm('ضلّ '+blank+' من 30 بدون إجابة. كل سؤال فاضي علامته صفر وما بنضيفه لأخطائك. بدك تسلّم هلّأ؟')
  if(accepted||run.end&&run.end<=Date.now())finish()
 }
 function classic(p){
 let {items,ans,orders,guided,checked={}}=run,x=items[p],a=ans[p],filled=ans.filter(k=>k!==null).length,locked=checked[p]
-show(3,`<div class="row examHead"><b>${run.model?modelLabel(run.model)+(guided?' — تدريب':''):(guided?'اختبار مع تصحيح فوري':'محاكاة الخصوصي')} — ${num(p+1)} من 30</b><span id="clock" dir="ltr" role="timer" aria-label="الوقت المتبقّي"></span><button class="gridJump soft" onclick="jumpQuestions()" aria-controls="questionGrid">الأسئلة ↓</button></div>
-${run.end?'<small class="timeRule">المؤقّت مستمرّ لو طلعت. بانتهاء الوقت بنسلّم تلقائيًا، وأقلّ من 28 برجع سلسلة الجاهزية للصفر.</small>':''}
+show(3,`<div class="row examHead"><b>${run.model?modelLabel(run.model)+(guided?' — تدريب':''):(guided?'تدريب':'امتحان تجريبي')} — ${num(p+1)} من 30</b><span id="clock" dir="ltr" role="timer" aria-label="الوقت المتبقّي"></span><button class="gridJump soft" onclick="jumpQuestions()" aria-controls="questionGrid">الأسئلة ↓</button></div>
+${run.end?'<small class="timeRule">المؤقّت مستمرّ لو طلعت. بانتهاء الوقت بنسلّم تلقائيًا.</small>':''}
 <div class="classic"><div><div class="saveLine">${bookmarkButton(x.id)}<small id="saveNotice" role="status">بتلاقيه بالمراجعة حتى لو جاوبت صح.</small></div><div class="sheet">${questionArt(x)}<h3 class="read">${x.q[3]}</h3>
 ${map(orders[p],(k,h)=>`<button class="option read ${locked&&!k?'yes':a===k?locked?'bad':'chosen':''}" aria-pressed="${a===k}" ${locked?'disabled':''} onclick="selectAnswer(${k})"><b>${locked&&!k?'✓':locked&&a===k?'✕':'أبجد'[h]}</b>${x.q[4+k]}</button>`)}</div>
 ${locked?pickFeedback(x,a):guided?'<small>اختار جواب واحد. بتشوف التصحيح فورًا وما بتقدر تغيّره.</small>':'<small>اختيارك بالأزرق. بتقدر تغيّره قبل التسليم.</small>'}
 <div class="strip">${p?btn('السابق','page('+(p-1)+')'):'<button disabled>السابق</button>'}
 ${filled===30?btn('سلّم الإجابات','finish()','primary wide'):p<29?btn('التالي','page('+(p+1)+')','primary'):btn('سؤال متروك ('+(30-filled)+')','page('+ans.indexOf(null)+')','primary')}</div></div>
 <aside><div class="row"><small>أجبت ${num(filled)} من 30</small><b>${num(Math.round(filled/30*100))}%</b></div>${bar(filled,30)}
-${guided?'<small>هذا التدريب خارج سلسلة الجاهزية.</small>':`<label><input type="checkbox" ${run.auto?'checked':''} onchange="run.auto=this.checked;save()"> انتقال تلقائي</label>`}
+${guided?'':`<label><input type="checkbox" ${run.auto?'checked':''} onchange="run.auto=this.checked;save()"> انتقال تلقائي</label>`}
 <div id="questionGrid" class="numbers${guided?' instantNumbers':''}" role="group" aria-label="اختَر رقم السؤال" dir="ltr">${questionNumbers(p)}</div>
 ${!guided&&filled<30?btn('سلّم الآن — بدون جواب ('+(30-filled)+')','submitEarly()','earlySubmit soft wide'):''}</aside></div>`)
 if(run.end){timer=setInterval(tick,500);tick()}}
@@ -3293,7 +3439,10 @@ addEventListener('storage',e=>{if(e.key===storageKey)syncProgress()})
 addEventListener('pageshow',syncProgress)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncProgress()})
 const btn=(s,fn,c='soft')=>`<button class="${c}" onclick="${fn}">${s}</button>`,bar=(v,t)=>`<div class="bar"><i style="width:${v/t*100}%"></i></div>`
-const tabs=['خطّتي','الشاخصات','المراجعة','امتحان']
+// Back points to the right in the RTL interface. The visible destination names the button.
+const backIcon='<svg class="backIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>'
+const backButton=(label,action,extra='')=>btn(backIcon+label,action,'backControl '+extra)
+const tabs=['الدروس','الشاخصات','المراجعة','الامتحانات']
 function show(t,h){stopThumbs();stopReading();haltDrive();clearInterval(timer);tab=t;t=t===3?3:t===0?0:t===2?1:2;$('nav').innerHTML=map(tabs,(s,i)=>`<a href="#/${tabRoutes[i]}" data-route class="${t===i?'on':''}" ${t===i?'aria-current="page"':''}>${s}</a>`);$('main').innerHTML=h;renderTimerNotice();reviewNavigation();simplifyView();window.scrollTo(0,0)}
 const mark=i=>`<span class="badge">تكرار ${num(scores[i].s)} من 3</span>`
 const norm=t=>t.replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه')
@@ -3385,7 +3534,7 @@ function highlightTerms(t){
 function zoom(k,title){let d=document.createElement('dialog');d.setAttribute('aria-label',title||'تفاصيل الشاخصة');d.style='width:min(600px,96%);border:0;border-radius:20px';d.innerHTML='<div class="stage">'+art(k)+'</div>'+btn('إغلاق','this.parentNode.close()','soft wide');if(title){let h=document.createElement('h3');h.textContent=title;d.prepend(h)}document.body.append(d);d.onclose=()=>d.remove();d.showModal();return d}
 function dictionary(back=false,query='',section=0){
 visit('glossary'+querySuffix(query),'المصطلحات',false,{from:back?location.hash:null})
-show(1,`<div class="focus"><div class="row"><h2>المصطلحات</h2>${back?btn('رجوع للدرس','restore()'):btn('مقدّمة مصوّرة','intro()')}</div><p>مرّر لتشوف كل الكلمات، أو ابحث عن كلمة. اضغط على اسم المصطلح أو رسمته عشان تشوف الشرح بحجم أكبر.</p><input type="search" placeholder="ابحث عن مصطلح مثل مسلك أو فرملة" id="findTerm" oninput="search(this.value);setFilter(this.value,'glossary')" aria-label="ابحث عن مصطلح"><select id="jumpTerm" aria-label="انتقل لمجموعة مصطلحات" onchange="if(this.value)chooseGlossary(+this.value,true)"><option value="">انتقل لمجموعة مصطلحات</option>${map(gloss,([name],i)=>`<option value="${i+1}">${name}</option>`)}</select><a class="textAction wide" data-route href="#/compare/words">مصطلحات متشابهة ←</a><div id="terms"></div></div>`);$('findTerm').value=query;search(query,section)
+show(1,`<div class="focus"><div class="row"><h1>المصطلحات</h1>${back?backButton('الدرس','restore()'):btn('مقدّمة مصوّرة','intro()')}</div><p>مرّر لتشوف كل الكلمات، أو ابحث عن كلمة. اضغط على اسم المصطلح أو رسمته عشان تشوف الشرح بحجم أكبر.</p><input type="search" placeholder="ابحث عن مصطلح مثل مسلك أو فرملة" id="findTerm" oninput="search(this.value);setFilter(this.value,'glossary')" aria-label="ابحث عن مصطلح"><select id="jumpTerm" aria-label="انتقل لمجموعة مصطلحات" onchange="if(this.value)chooseGlossary(+this.value,true)"><option value="">انتقل لمجموعة مصطلحات</option>${map(gloss,([name],i)=>`<option value="${i+1}">${name}</option>`)}</select><a class="textAction wide" data-route href="#/compare/words">مصطلحات متشابهة ←</a><div id="terms"></div></div>`);$('findTerm').value=query;search(query,section)
 if(section)$('termGroup'+section)?.scrollIntoView()}
 function restore(){if(history.state?.from)history.back();else home()}
 function chooseGlossary(i,jump=false){
@@ -3464,32 +3613,6 @@ for(let session of [st.open,st.shortRun,st.lastResult,...st.history,...Object.va
 }
 function fromId(id){return id<all.length?all[id]:signItem(id-all.length+1)}
 function testSigns(c){start(shuffle(groupSigns(c)).slice(0,10).map(x=>signItem(x.k)),'اختبار الشاخصات')}
-function practice(model=0){
- expirePending()
- visit(model?'exam/models/'+model:'exam',model?modelLabel(model):'امتحان')
- show(3,`<div class="focus practiceMenu"><h1>الامتحانات</h1>${examModes(model)}
-${st.expired&&st.history[0]?.uid===st.expired?'<div class="note">انتهى وقت المحاكاة. '+btn('شوف النتيجة','review(0)','primary wide')+'</div>':''}
-${[st.open,st.shortRun].map((x,i)=>x&&!x.end?'<div class="note">'+(x.model?modelLabel(x.model):x.exam&&x.guided?'اختبار مع تصحيح فوري':x.title)+' — سؤال '+(x.pos+1)+' من '+x.items.length+' '+btn(i?'كمّل الاختبار القصير':x.guided?'كمّل الاختبار':'كمّل الامتحان',i?'resume(true)':'resume()',i||st.expired?'textAction':'primary wide')+'</div>':'').join('')}
-<div class="card examSetup" data-model="${model}"><h2>${model?modelLabel(model):'امتحان خصوصي'} — 30 سؤال</h2>
-${model?modelInfo(model)+'<a class="switchModel" href="#/exam/models" data-route>اختار نموذج ثاني ←</a>':'<small>أسئلة بتتغيّر كل مرّة. عشان ترجع لنفس الأسئلة، اختار «نماذج مرقّمة».</small>'}
-<fieldset><legend>متى بدّك تعرف الجواب الصح؟</legend>
-<label><input type="radio" name="mode" value="exam" checked onchange="setupMode(false)"><span>محاكاة الامتحان<small>التصحيح بعد التسليم. بتقدر تغيّر أي جواب قبل التسليم. علامتك بتنحسب ضمن هدف الجاهزية.</small></span></label>
-<label><input type="radio" name="mode" value="guided" id="instant" onchange="setupMode(true)"><span>اختبار مع تصحيح فوري<small>بتشوف الجواب والسبب فورًا. ما بتقدر تغيّر اختيارك. هالاختبار ما بأثّر على الجاهزية.</small></span></label>
-</fieldset>
-<div class="row" id="timeBox"><label for="limit">مدّة المحاكاة</label><select id="limit" onchange="timerHint()"><option value="0">بدون مؤقّت</option><option value="30">30 دقيقة</option><option value="40">40 دقيقة</option></select></div>
-<small id="timerHint" hidden>المؤقّت بيضلّ شغّال حتى لو طلعت. بانتهاء الوقت بنسلّم تلقائيًا، وكل سؤال فاضي علامته صفر وما بنضيفه لأخطائك. أقلّ من 28 برجع سلسلة الجاهزية للصفر.</small>
-<button id="launch" class="${st.open||st.expired?'textAction':'primary'} wide" onclick="exam($('instant').checked?false:+$('limit').value,$('instant').checked,${model})">ابدأ الامتحان ←</button>
-<small>للنجاح بالمحاكاة بدّك 25 جواب صح من 30.</small></div>
-<h2>اختبار قصير</h2>${savedIds().length?btn('أسئلتي المحفوظة ('+savedIds().length+')','savedPage()','soft wide'):''}<small>التصحيح بعد كل سؤال. ما بأثّر على الجاهزية.</small>
-<div class="grid">${btn('5 أسئلة سريعة','quick()','item')}${st.wrong.length?btn('راجع أخطائي ('+num(st.wrong.length)+')','mistakes()','item'):'<small class="noMistakes">ما عندك أخطاء للمراجعة حاليًا.</small>'}${btn('صور الشاخصات','testSigns(-1)','item')}${btn('رسومات المفترقات','start(all.slice(36,42),"رسومات المفترقات")'.replaceAll('"',"'"),'item')}</div>
-${milestones()}<h3 class="section">آخر 6 محاولات بالمحاكاة</h3>${st.history.length?map(st.history,x=>`<div class="row card"><b>${x.model?modelLabel(x.model)+' — ':'عشوائي — '}${num(x.n)} من 30</b><small>${submissionInfo(x)}</small>${btn('راجع','review('+st.history.indexOf(x)+')')}</div>`):'أول نتيجة رح تظهر هون.'}
-${btn('امتحانات المدارس والصوتيات','refs()','soft wide')}</div>`)}
-function timerHint(){$('timerHint').hidden=$('instant').checked||!Number($('limit').value)}
-function setupMode(guided){
- timerHint()
- $('timeBox').hidden=guided
- $('launch').textContent=guided?'ابدأ الاختبار بدون مؤقّت ←':'ابدأ الامتحان ←'
-}
 function quick(){start(diverse(all,5),'تدريب سريع')}
 function mistakes(i=-1){
  let a=st.wrong.map(fromId).filter(x=>i<0||x.i==i)
@@ -3503,13 +3626,13 @@ function mistakes(i=-1){
   st.shortRun=null
   save()
  }
- if(a.length)start(shuffle(a),'مراجعة الأخطاء');else {visit('exam/mistakes','أخطائي');show(3,`<div class="card"><h2>ما في أخطاء للمراجعة حالياً</h2><p>السؤال اللي بتغلط فيه بنحفظه هون. لما تجاوبه صح، بنشيله من القائمة.</p>${btn('جرّب 5 أسئلة','quick()','primary')}</div>`)}}
+ if(a.length)start(shuffle(a),'مراجعة الأخطاء');else {visit('exam/mistakes','أخطائي');show(1,`<div class="card"><h2>ما في أخطاء للمراجعة حالياً</h2><p>السؤال اللي بتغلط فيه بنحفظه هون. لما تجاوبه صح، بنشيله من القائمة.</p>${btn('جرّب 5 أسئلة','quick()','primary')}</div>`)}}
 function exam(timed,guided=false,model=0){
  if(st.open?.exam){
   if(expirePending())return review(0)
   let answered=st.open.ans.filter(v=>v!==null).length
-  let warning=st.open.end?'باقي '+timeLeft(st.open.end)+' للتسليم التلقائي. إذا انتهى الوقت والعلامة أقلّ من 28 بترجع سلسلة الجاهزية للصفر. ':''
-  if(!confirm(warning+'عندك محاولة مفتوحة. جاوبت '+answered+' من 30. إذا بدأت من جديد بتترك المحاولة الحالية بدون علامة أو تغيير لسلسلة الجاهزية. بدك تبدأ من جديد؟'))return resume()
+  let warning=st.open.end?'باقي '+timeLeft(st.open.end)+' للتسليم التلقائي. ':''
+  if(!confirm(warning+'عندك محاولة مفتوحة. جاوبت '+answered+' من 30. إذا بدأت من جديد بتترك المحاولة الحالية بدون علامة. بدك تبدأ من جديد؟'))return resume()
   if(expirePending())return review(0)
   st.open=null
  }
@@ -3530,7 +3653,7 @@ if(run.exam)st.open=run;else st.shortRun=run
 save()
 if(run.exam)return classic(p)
 let {title,items,ans,orders}=run,x=items[p],a=ans[p],n=items.length,filled=ans.filter(k=>k!==null).length
-show(run.reviewing||run.savedDrill?1:3,`<div class="focus"><div class="row"><b>${title}</b><span id="clock"></span></div><div class="row"><small>سؤال ${num(p+1)} من ${num(n)}</small>${bar(filled,n)}<small>أجبت ${num(filled)}</small></div>
+show(1,`<div class="focus"><div class="row"><b>${title}</b><span id="clock"></span></div><div class="row"><small>سؤال ${num(p+1)} من ${num(n)}</small>${bar(filled,n)}<small>أجبت ${num(filled)}</small></div>
 <div class="card"><div class="saveLine">${bookmarkButton(x.id)}<small id="saveNotice" role="status"></small></div>${questionArt(x)}<h3 class="read">${x.q[3]}</h3>${options(x,orders[p],'selectAnswer',a,run.checked?.[p])}
 ${run.checked?.[p]?pickFeedback(x,a):run.guided?'<small>بتشوف التصحيح فورًا وما بتقدر تغيّر إجابتك.</small>':''}
 <div class="row shortNav">${p?btn('→ السابق','page('+(p-1)+')'):'<span></span>'}${p<n-1?btn('التالي ←','page('+(p+1)+')','primary'):filled==n?btn('شوف النتيجة','finish()','primary'):ans.indexOf(null)<p?btn('ارجع لسؤال تركته','page('+ans.indexOf(null)+')','primary'):''}</div></div>
@@ -3603,10 +3726,10 @@ function simplifyCard(card){
  }
 }
 function review(i){result(st.history[i])}
-function result(x){if(st.expired&&x.uid===st.expired)delete st.expired;x.uid??=Date.now().toString(36);save();visit('exam/result','نتيجة التدريب',location.hash.startsWith('#/exam/session/'),{attempt:x.uid});const blank=x.ans.filter(v=>v===null).length
+function result(x){if(st.expired&&x.uid===st.expired)delete st.expired;x.uid??=Date.now().toString(36);save();visit('exam/result',x.exam&&!x.guided?'نتيجة الامتحان':'نتيجة التدريب',location.hash.startsWith('#/exam/session/'),{attempt:x.uid});const blank=x.ans.filter(v=>v===null).length
 const errors=x.items.map((q,i)=>({...q,number:i+1,a:x.ans[i]})).filter(y=>y.a!==null&&y.a!==0)
 
-show(x.reviewing||x.savedDrill?1:3,`<div class="focus examResult"><div class="card resultOverview">${x.exam?'<b>'+(x.model?modelLabel(x.model):'امتحان عشوائي')+'</b>':''}<div class="stat">${num(x.n)} من ${num(x.items.length)}</div><h2>${x.exam&&x.guided?'اختبار مع تصحيح فوري — خارج سلسلة الجاهزية':!errors.length&&!blank?'علامة كاملة!':x.exam?x.n>=28?'حقّقت 28 أو أكثر بهالمحاولة!':x.n>=25?'نجحت بالمحاكاة! هدفك الجاي 28 من 30':'للنجاح بالمحاكاة بدّك 25 إجابة صحيحة من 30':'كل محاولة بتعلّمك إشي جديد'}</h2>
+show(x.exam?3:1,`<div class="focus examResult"><div class="card resultOverview">${x.exam?'<b>'+(x.model?modelLabel(x.model):'أسئلة عشوائية')+'</b>':''}<div class="stat">${num(x.n)} من ${num(x.items.length)}</div><h2>${x.exam&&!x.guided?(x.n>=25?'نجحت بالامتحان التجريبي':'للنجاح بدّك 25 إجابة صحيحة من 30'):!errors.length&&!blank?'علامة كاملة!':'نتيجة التدريب'}</h2>
 <div class="scoreBreakdown"><span><i aria-hidden="true">✓</i> صحّ ${x.n}</span><span><i aria-hidden="true">×</i> غلط ${errors.length}</span><span>بدون إجابة ${blank}</span></div>
 ${x.expired?'<p>انتهى الوقت، '+blank+' بدون جواب. الموقع سلّم إجاباتك تلقائيًا.</p>':''}
 ${blank?'<p>كل سؤال تركته علامته صفر. ما أضفنا الأسئلة الفاضية لأخطائك.</p>':''}
@@ -3614,8 +3737,8 @@ ${errors.length?'<p>راجع السبب، وحاول تحكي القاعدة ب�
 ${errors.length?btn('حلّ الأسئلة اللي غلطت فيها مرّة ثانية','retry()','textAction wide'):''}
 ${blank?btn('حلّ الأسئلة اللي تركتها ('+blank+')','retry(true)','retryUnanswered '+(errors.length?'textAction':'primary')+' wide'):''}
 
-${x.savedDrill?btn('ارجع لأسئلتي المحفوظة','savedPage()',errors.length?'textAction wide':'primary wide'):btn(x.model?'ارجع للنماذج':x.exam?'ارجع للامتحانات':'ارجع لخطّتي',x.model?'modelList()':x.exam?'practice()':'home()',(errors.length||blank?'textAction':'primary')+' wide')}</div>
-${x.exam&&!x.guided?readinessLine():''}${modelResultLink(x)}${specificReview(errors)}
+${x.savedDrill?btn('ارجع لأسئلتي المحفوظة','savedPage()',errors.length?'textAction wide':'primary wide'):btn(x.exam?'ارجع للامتحانات':'ارجع للمراجعة',x.exam?'practice()':'reviewHub()',(errors.length||blank?'textAction':'primary')+' wide')}</div>
+${modelResultLink(x)}${specificReview(errors)}
 ${errors.length?'<h2 id="corrections" tabindex="-1">تصحيح الإجابات</h2>':''}
 ${map(errors,y=>`<div class="card correctionCard"><div class="row"><h3>السؤال ${y.number} من ${x.items.length}</h3>${bookmarkButton(y.id)}</div>${correctionBody(y)}${frequency(y.id)}${correctionLink(y)}</div>`)}
 ${errors.length?btn('حلّ الأسئلة اللي غلطت فيها مرّة ثانية','retry()','textAction wide')+btn('ارجع للنتيجة','scrollTo(0,0)','textAction wide'):''}
@@ -3783,14 +3906,13 @@ const firstPending=()=>lessonItems.find((_,i)=>!completed(i))?.find(x=>!st.done.
 const resumeTrial=t=>t.key==='daily'?'daily()':legacyKey(t.key)?'renderStudy(st.trials.'+t.key+')':'beginTest('+t.key+')'
 function nextStep(){
  let x=firstPending()
- if(!st.introDone&&!st.done.length&&!st.started&&st.lastLesson==null)return {title:'مقدّمة — كيف تقرأ رسمة الطريق؟',label:'ابدأ من هون',fn:'intro()',id:-1,tip:'تعرّف على أجزاء الطريق، وشوف كيف الشاخصة بتساعدك تعرف مين بمرّ بالأوّل.'}
+ if(!st.introDone&&!st.done.length&&!st.started&&st.lastLesson==null)return {title:'كيف تقرأ رسمة الطريق؟',label:'ابدأ بالمقدّمة',fn:'intro()',id:-1,tip:'تعرّف على أجزاء الطريق من الرسم، وبعدين ابدأ الدرس الأول.'}
  if(!x&&st.wrong.length)return {title:'راجع الأسئلة اللي غلطت فيها',label:'راجع أخطائي ('+st.wrong.length+')',fn:'mistakes()',id:units.length,tip:'خلصت الدروس. كل سؤال بتجاوبه صح بنشيله من قائمة أخطائك.'}
  if(!x&&pendingRevision()>=0){
   let r=pendingRevision()
   return {title:finalSteps[r][0],caption:'قبل الامتحان — '+(r+1)+' من '+finalSteps.length,label:st.revised.length?'كمّل المراجعة':'ابدأ المراجعة',fn:'revisionStep('+r+')',id:units.length,tip:'خلصت الدروس. هسّا راجع الشاخصات والأرقام، وبعدها جرّب امتحان كامل.'}
  }
  if(!x&&flagged().length)return {title:'أجزاء علّمتها للمراجعة',label:'راجع الأجزاء المعلّمة ('+flagged().length+')',fn:'revisionIndex(true)',id:units.length,tip:'راجعت كل الأجزاء. ارجع للي حابب تثبّته أو جرّب امتحان وقت ما بدّك.',canPractice:true}
- if(!x&&streak()===5)return {title:'حقّقت هدف الجاهزية',label:'جرّب أسئلة من مدرسة ثانية',fn:'refs()',id:units.length,tip:'جرّب امتحان بصياغة جديدة من قائمة المدارس. بعد كل جواب اسأل حالك ليش اخترته.',canPractice:true}
  if(!x)return {title:'الامتحان التجريبي',label:'اختار امتحان',fn:'practice()',id:units.length,tip:'خلصت المراجعة. جرّب امتحان كامل بدون تصحيح فوري.'}
  return lessonStep(x.i)
 }
@@ -3798,19 +3920,19 @@ function place(i){return st.reading?.i===i?st.reading:st.places?.[i]}
 // Resume the lesson, never an old scroll position. Explicit links to a
 // particular explanation and browser history keep their own destinations.
 function lessonStep(i){
- return {title:units[i][0],label:place(i)?'كمّل الدراسة':'ابدأ الدرس',fn:'lesson('+i+')',id:i,
-  tip:ideaCount(lengthOf(i))+'، وبعدين '+quizCount(questionsFor(i).length)+' للتدريب.'}
+ return {title:units[i][0],label:(place(i)?'كمّل الدرس ':'ابدأ الدرس ')+(i+1),fn:'lesson('+i+')',id:i,
+  tip:'بعد الشرح، اختبر حالك بـ'+quizCount(questionsFor(i).length)+'.'}
 }
 function pendingSession(next){
  const resumeStep={...next,session:true}
  if(st.open?.end)return {...resumeStep,title:st.open.model?modelLabel(st.open.model):'امتحانك التجريبي',label:'كمّل الامتحان',caption:'المؤقّت شغّال',tip:'إجاباتك محفوظة. الوقت بضلّه يمشي حتى وإنت بتدرس أو إذا سكّرت الصفحة.',fn:'resume()'}
- if(st.open?.exam)return {...resumeStep,title:st.open.model?modelLabel(st.open.model):st.open.guided?'اختبار مع تصحيح فوري':'امتحانك التجريبي',label:st.open.guided?'كمّل الاختبار':'كمّل الامتحان',tip:'جاوبت على '+st.open.ans.filter(v=>v!==null).length+' من 30. إجاباتك محفوظة.',caption:st.open.guided?'اختبار ما خلّصته':'امتحان ما خلّصته',fn:'resume()'}
- if(st.shortRun)return {...resumeStep,title:st.shortRun.title,label:'كمّل الاختبار القصير',tip:'وصلت للسؤال '+(st.shortRun.pos+1)+' من '+st.shortRun.items.length+'. إجاباتك محفوظة.',caption:'اختبار قصير',fn:'resume(true)'}
+ if(st.open?.exam)return {...resumeStep,title:st.open.model?modelLabel(st.open.model):st.open.guided?'تدريب مع تصحيح فوري':'امتحانك التجريبي',label:st.open.guided?'كمّل التدريب':'كمّل الامتحان',tip:'جاوبت على '+st.open.ans.filter(v=>v!==null).length+' من 30. إجاباتك محفوظة.',caption:st.open.guided?'تدريب ما خلّصته':'امتحان ما خلّصته',fn:'resume()'}
+ if(st.shortRun)return {...resumeStep,title:st.shortRun.title,label:'كمّل التدريب القصير',tip:'وصلت للسؤال '+(st.shortRun.pos+1)+' من '+st.shortRun.items.length+'. إجاباتك محفوظة.',caption:'تدريب قصير',fn:'resume(true)'}
 }
 function recommend(onPlan=false){
  expirePending()
  let next=nextStep(),key=st.latestQuiz
- if(st.expired&&st.history[0]?.uid===st.expired)return {...next,label:'شوف النتيجة',title:'انتهى وقت المحاكاة',caption:'نتيجة جديدة',fn:'review(0)',tip:'كل سؤال تركته بدون جواب أخذ صفر. بتقدر تتدرّب على هالأسئلة لحالها.'}
+ if(st.expired&&st.history[0]?.uid===st.expired)return {...next,label:'شوف النتيجة',title:'انتهى وقت الامتحان',caption:'نتيجة جديدة',fn:'review(0)',tip:'كل سؤال تركته بدون جواب أخذ صفر. بتقدر تتدرّب على هالأسئلة لحالها.'}
  const session=pendingSession(next)
  if(session&&(onPlan||st.open?.end))return session
  let t=st.trials[key]
@@ -3818,49 +3940,59 @@ function recommend(onPlan=false){
  if(t&&!t.done){
   if(t.key===next.id&&!t.retry&&!t.answers.length&&st.reading?.i===t.key)return next
   let d=t.key==='daily',old=legacyKey(t.key)
-  return {...next,title:d?'مراجعة اليوم':old?oldLabel(t.key):units[t.key][0],label:t.answers.length===t.items.length?'شوف النتيجة':d?'كمّل المراجعة':'كمّل الاختبار',fn:resumeTrial(t),tip:'جاوبت على '+t.answers.length+' من '+t.items.length+'. إجاباتك محفوظة.',caption:d?'مراجعة قصيرة':old?'من خطّتك السابقة':chapter(t.key),id:d?next.id:old?t.items[t.pos].i:t.key}
+  const action=d?'كمّل المراجعة':old?'كمّل الاختبار':'كمّل اختبار الدرس '+(t.key+1)
+  return {...next,title:d?'مراجعة اليوم':old?oldLabel(t.key):units[t.key][0],label:t.answers.length===t.items.length?'شوف النتيجة':action,fn:resumeTrial(t),tip:t.answers.length?'جاوبت على '+t.answers.length+' من '+t.items.length+'. إجاباتك محفوظة.':'جاهز تحلّ '+quizCount(t.items.length)+'؟',caption:d?'مراجعة قصيرة':old?'من خطّتك السابقة':lessonLocation(t.key),id:d?next.id:old?t.items[t.pos].i:t.key}
  }
  if(onPlan&&!dueToday().length&&place(st.lastLesson)&&!completed(st.lastLesson)){
   return lessonStep(st.lastLesson)
  }
  if(session)return session
  let n=dueToday().length
- if(n)return {...next,title:'مراجعة اليوم',label:'ابدأ المراجعة',tip:'عدد أسئلة اليوم '+n+'. بعد المراجعة بنرجع لمكانك بالخطة.',caption:'مراجعة اليوم',fn:'daily()'}
+ if(n)return {...next,title:'مراجعة اليوم',label:'ابدأ المراجعة',tip:'عدد أسئلة اليوم '+n+'. بعد المراجعة بتقدر تكمّل الدروس.',caption:'مراجعة اليوم',fn:'daily()'}
  return next
+}
+function lessonAfterIntro(){
+ const i=st.lastLesson
+ if(Number.isInteger(i)&&units[i]&&place(i)&&!completed(i))return i
+ return firstPending()?.i
 }
 function beginLessons(){
  st.introDone=true;save()
- let next=nextStep()
- if(next.id===units.length)home()
- else lesson(next.id)
+ const i=lessonAfterIntro()
+ if(i==null)home()
+ else lesson(i)
 }
 
 function unit(i,current){
- let n=studied(i),errors=needsWork(i),active=i===current
- let label=completed(i)?(errors?'أنهيت الاختبار':'خلصت الدرس'):place(i)?'بدأت الدرس':n?'جاوبت على '+n+' من '+lessonItems[i].length:ideaCount(lengthOf(i))+' — '+quizCount(lessonItems[i].length)
- if(st.trials[i]&&!st.trials[i].done)label='الاختبار محفوظ — جاوبت على '+st.trials[i].answers.length+' من '+st.trials[i].items.length
- if(n&&place(i)&&!completed(i)&&(!st.trials[i]||st.trials[i].done))label+=' — جاوبت على '+n+' من '+lessonItems[i].length
- if(errors)label+=' — أخطاء للمراجعة ('+num(errors)+')'
- return `<button class="unitLine ${active?'here':''}" onclick="lesson(${i})">
- <span class="num ${errors?'repeat':completed(i)?'done':''}">${errors?'↻':completed(i)?'✓':num(i+1)}</span><span>${units[i][0]}<small>${label}</small></span>${active?'<b class="tag">هون وصلت</b>':'←'}</button>`
+ const n=studied(i),errors=needsWork(i),active=i===current,trial=st.trials[i]
+ let label=''
+ if(completed(i))label='✓ خلصت الدرس'
+ else if(place(i))label='بدأت الدرس'
+ if(trial&&!trial.done&&!trial.deferred&&trial.answers.length){
+  label=(trial.retry?'مراجعة الأخطاء':'اختبار الدرس')+' — جاوبت على '+trial.answers.length+' من '+trial.items.length
+ }else if(n&&!completed(i))label='جاوبت على '+n+' من '+lessonItems[i].length
+ if(errors)label+=' — للمراجعة '+quizCount(errors)
+ if(active&&!label)label='الدرس التالي'
+ return `<button class="unitLine ${active?'here':''}" ${active?'aria-current="step"':''} onclick="lesson(${i})">
+ <span class="num ${errors?'repeat':completed(i)?'done':''}">${num(i+1)}</span><span>${units[i][0]}${label?'<small>'+label+'</small>':''}</span></button>`
 }
 function reminder(){
  let days=Object.values(st.review).map(x=>x.next-day())
  if(!days.length)return ''
  let next=Math.max(st.lastDaily===day()?1:0,Math.min(...days))
  if(next>1)return ''
- return next?'بكرا افتح «خطّتي» لمراجعة قصيرة من اللي درسته.':'عندك مراجعة قصيرة لليوم.'
+ return next?'بكرا عندك مراجعة قصيرة من اللي درسته.':'عندك مراجعة قصيرة لليوم.'
 }
 // The saved study location is independent of the full exam and short practice.
 function studyChoice(){
  const i=st.lastLesson??st.reading?.i
  const trial=st.trials[st.latestQuiz]
  if(trial&&!trial.done&&!trial.deferred&&trial.key!=='daily')return ['كمّل اختبار الدرس',resumeTrial(trial)]
- if(Number.isInteger(i)&&place(i))return ['كمّل الدراسة','lesson('+i+')']
+ if(Number.isInteger(i)&&place(i)&&!completed(i))return ['كمّل الدرس '+(i+1),'lesson('+i+')']
  const step=nextStep()
- if(step.id<0)return ['ابدأ الدراسة',step.fn]
+ if(step.id<0)return [step.label,step.fn]
  if(step.id===units.length)return step.fn.startsWith('revisionStep(')?[step.label,step.fn]:['افتح المراجعة','reviewHub()']
- return ['كمّل الدراسة',step.fn]
+ return [step.label,step.fn]
 }
 function suggestMistakes(next){
  const t=st.trials[st.latestQuiz]
@@ -3869,7 +4001,7 @@ function suggestMistakes(next){
 function homeActions(next){
  const main=btn(next.label+' ←',next.fn,'go')
  if(!next.session){
-  const secondary=next.canPractice&&['revisionIndex(true)','refs()'].includes(next.fn)?btn('اختار امتحان بالموقع','practice()','studyLink'):
+  const secondary=next.canPractice&&next.fn==='revisionIndex(true)'?btn('افتح الامتحانات','practice()','studyLink'):
    suggestMistakes(next)?btn('راجع أخطائي ('+st.wrong.length+')','mistakes()','studyLink'):''
   return secondary?`<div class="resumeActions">${main}${secondary}</div>`:main
  }
@@ -3880,72 +4012,109 @@ function home(){
  visit('','')
  let next=recommend(true),current=next.id,count=units.filter((_,i)=>completed(i)).length
  let intro=current<0,finished=current===units.length
- let tip=next.tip
+ const dailyNotice=reminder()
  show(0,`<section class="hero"><div class="welcome">
- <small>${next.caption||(intro?'قبل الدرس الأول':finished?'مرحلة التدريب':chapter(current))}</small>
- <h1>${next.title}</h1><p>${tip}</p>${homeActions(next)}</div>${landscape}</section>
- <section class="progressBox"><div class="row"><h2>خطّة الدراسة</h2><b>أنهيت ${num(count)} من ${units.length} درس</b></div>
- ${bar(count,units.length)}
- <small>${mem?'إذا سكّرت الصفحة ممكن يضيع تقدّمك.':'تقدّمك محفوظ بهالمتصفّح على هالجهاز.'} الدرس بكتمل لما تجاوب على أسئلته. بالدرس اللي فيه فكرتين، بتقدر تسجّل إنك قرأته وتكمّل.</small>
- ${reminder()?'<small style="display:block">'+reminder()+'</small>':''}
- ${st.upgraded?'<p class="moved">رتّبنا الدروس حسب الموضوع. إجاباتك محفوظة، وبعضها صار موزّع على دروس مختلفة. أنجزت '+st.done.length+' من '+all.length+' سؤال دراسي.</p>':''}
- <a class="bookDownload" href="Theory.pdf" download="Theory.pdf">
-<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
-<span>نزّل كتاب الدراسة PDF</span></a>
- ${st.wrong.length&&!suggestMistakes(next)&&next.fn!=='mistakes()'?btn('راجع أخطائي ('+st.wrong.length+') ←','mistakes()','textAction wide'):''}</section>
- <select class="planJump" aria-label="انتقل إلى فصل" onchange="jumpPlan(this)">
- <option value="">انتقل لفصل أو للمراجعة</option>
- ${map(phases,([a,b,t],i)=>`<option value="phase${i}">${i+1} — ${t}</option>`)}
+ <small>${next.caption||(intro?'قبل الدرس الأول':finished?'بعد الدروس':lessonLocation(current))}</small>
+ <h1>${next.title}</h1><p>${next.tip}</p>${homeActions(next)}</div>${landscape}</section>
+ <section class="progressBox">
+ <div class="row"><h2>كل الدروس</h2>
+ <select class="planJump" aria-label="انتقل لموضوع" onchange="jumpPlan(this)">
+ <option value="">انتقل لموضوع</option>
+ ${map(phases,([a,b,t],i)=>`<option value="phase${i}">${t}</option>`)}
  <option value="lastReview">قبل الامتحان</option>
- </select>
- <div class="plan">
- <button class="unitLine" onclick="intro()"><span class="num ${st.introDone?'done':''}">${st.introDone?'✓':'أ'}</span><span>مقدّمة — كيف تقرأ رسمة الطريق؟ <small>${st.introDone?'خلصت المقدّمة':'قبل الدرس الأول'}</small></span>←</button>
+ </select></div>
+ <b>خلصت ${num(count)} من ${units.length} درس</b>
+ ${bar(count,units.length)}
+ <small>${mem?'إذا سكّرت الصفحة ممكن يضيع تقدّمك.':'تقدّمك محفوظ على هالمتصفّح.'} ${dailyNotice}</small>
+ ${st.upgraded?'<p class="moved">رتّبنا الدروس حسب الموضوع. إجاباتك محفوظة، وبعضها صار موزّع على دروس مختلفة. أنجزت '+st.done.length+' من '+all.length+' سؤال دراسي.</p>':''}
+ </section>
+ ${next.fn==='intro()'?'':`<button class="courseIntro" onclick="intro()">
+ <span>${st.introDone?'✓ ':''}كيف تقرأ رسمة الطريق؟</span><b>افتح المقدّمة ${backIcon}</b></button>`}
  ${map(phases,([a,b,t],i)=>{
- let n=units.slice(a,b).filter((_,j)=>completed(a+j)).length
- return `<details id="phase${i}" class="phase" open><summary><span>الفصل ${num(i+1)} — ${t}</span><small>${n===b-a?(units.slice(a,b).some((_,j)=>needsWork(a+j))?'بدّه مراجعة':'✓ اكتمل الفصل'):num(n)+' من '+num(b-a)}</small></summary>${map(units.slice(a,b),(_,j)=>unit(a+j,current))}</details>`
+ const n=units.slice(a,b).filter((_,j)=>completed(a+j)).length
+ return `<section class="phase" aria-labelledby="phase${i}">
+ <h2 class="topicHeading" id="phase${i}" tabindex="-1"><span>${t}</span><small>${n===b-a?'✓ ':''}${n} من ${b-a}</small></h2>
+ <div class="plan">${map(units.slice(a,b),(_,j)=>unit(a+j,current))}</div></section>`
  })}
- </div>
  <h2 class="planFinish" id="finishTitle">المراجعة والامتحان</h2>
  <div class="plan" role="group" aria-labelledby="finishTitle">
- <button id="lastReview" class="unitLine" onclick="revisionIndex()"><span class="num">${pendingRevision()<0?'✓':'↻'}</span><span>قبل الامتحان<small>مراجعة الشاخصات والأرقام والتفاصيل — ${st.revised.length} من ${finalSteps.length}</small></span>←</button>
- <button class="unitLine" onclick="practice()"><span class="num">★</span><span>الامتحان التجريبي<small>30 سؤال من مواضيع مختلفة</small></span>←</button></div>${readinessLine()}`)
+ <button id="lastReview" class="unitLine" onclick="revisionIndex()"><span>ملخّص قبل الامتحان<small>راجع الشاخصات والأرقام والتفاصيل — ${st.revised.length} من ${finalSteps.length}</small></span></button>
+ <button class="unitLine" onclick="practice()"><span>الامتحانات<small>تدريب أو امتحان تجريبي من 30 سؤال</small></span></button></div>
+ <a class="bookDownload" href="Theory.pdf" download="Theory.pdf">
+<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+<span>نزّل كتاب الدراسة PDF</span></a>`)
 }
 function jumpPlan(select){
  const el=$(select.value)
  if(!el)return
  select.value=''
- if(el.tagName==='DETAILS')el.open=true
- ;(el.querySelector('summary')||el).focus({preventScroll:true})
+ el.focus({preventScroll:true})
  el.scrollIntoView({block:'start'})
+}
+// Group review destinations by the learner's task. Only show activities that
+// actually have questions due, keeping empty bookmark shelves easy to find.
+function reviewLinks(links){
+ return '<div class="plan reviewLinks">'+map(links,([label,path,hint,count])=>
+  `<a class="unitLine" data-route href="#/${path}"><span>${label}${hint?'<small>'+hint+'</small>':''}</span>${count?'<b class="reviewCount">'+count+'</b>':''}</a>`)+'</div>'
 }
 function reviewHub(q=''){
  visit('review'+querySuffix(q),'المراجعة')
- let pending=st.trials.daily&&!st.trials.daily.done||dueToday().length
- show(1,`<div class="focus"><h1>المراجعة</h1>
- <label class="searchLabel" for="reviewQuery">ابحث عن درس، شاخصة أو مصطلح</label><input type="search" id="reviewQuery" aria-label="بحث في المراجعة" placeholder="جرّب «الوقوف والتوقّف»" oninput="reviewSearch(this.value);setFilter(this.value,'review')">
+ const dailyOpen=st.trials.daily&&!st.trials.daily.done
+ const pending=dailyOpen||dueToday().length
+ const again=flagged().length
+ const summary=st.revised.length?'راجعت '+st.revised.length+' من '+finalSteps.length:'الشاخصات والأرقام والمواقف في مكان واحد'
+ const today=st.wrong.length?btn('راجع أخطائي ('+st.wrong.length+')','mistakes()','primary wide'):''
+ const drill=pending?btn(dailyOpen?'كمّل مراجعة اليوم':'مراجعة اليوم ('+dueToday().length+')','daily()',today?'soft wide':'primary wide'):
+   due().length?btn('راجع أسئلة إضافية ('+due().length+')','daily(true)','soft wide'):''
+ show(1,`<div class="focus reviewHub"><h1>المراجعة</h1>
+ <label class="searchLabel" for="reviewQuery">ابحث عن درس، شاخصة أو مصطلح</label>
+ <input type="search" id="reviewQuery" aria-label="بحث في المراجعة" placeholder="مثلاً، الفرق بين الوقوف والتوقّف" oninput="reviewSearch(this.value);setFilter(this.value,'review')">
  <div id="reviewMatches"></div>
  <div id="reviewMenu">
- ${flagged().length?btn('↻ أجزاء بدها مراجعة ('+flagged().length+')','revisionIndex(true)','wide flagged'):''}
- ${st.wrong.length?btn('راجع أخطائي ('+num(st.wrong.length)+')','mistakes()','primary wide'):''}
- ${!pending&&due().length?btn('جولة إضافية للمراجعة ('+due().length+')','daily(true)','textAction wide'):''}
- ${pending?btn(st.trials.daily&&!st.trials.daily.done?'كمّل مراجعة اليوم':'مراجعة اليوم','daily()',st.wrong.length?'soft wide':'primary wide'):''}
- <div class="plan">${map([
- ['أفكاري المحفوظة ('+savedIdeas().length+')','البطاقات اللي حفظتها من الدروس، مع الشرح والرسومات','review/ideas'],
- ['أسئلتي المحفوظة ('+savedIds().length+')','كل سؤال حفظته من الدروس والامتحانات','review/saved'],
- ['قبل الامتحان','راجع كل مجموعات الشاخصات والأرقام وتفاصيل المنهاج','review/final'],
- ['مصطلحات متشابهة','الوقوف والتوقّف، التجاوز والعبور، وكلمات ثانية','compare/words'],
- ['شاخصات متشابهة','قارن بين الرسمتين وشوف شو بتغيّر بالمعنى','compare/signs'],
- ['المراجعة بالصور','كل الرسومات والمواقف المتحرّكة حسب الدرس','scenes'],
- ['الشاخصات','شوف الشاخصات حسب الشكل أو المعنى','signs'],
- ['افهم السؤال','كيف «لا يجوز» و«ما عدا» بغيّروا المطلوب؟','compare/questions'],
- ['السرعات والأرقام','قارن المسافات والسرعات بالرسومات','compare/numbers'],
- ['المصطلحات','ابحث عن معنى كلمة','glossary'],
- ['الاستدارة لليسار','4 رسومات لتتبّع المسلك','turns'],
- ['مراجعة إضافية','تفاصيل من المنهاج','extra'],
- ['المراجع','الكتب وامتحانات المدارس وطريقة حساب التكرار','references']
- ],([title,hint,path])=>`<a class="unitLine" href="#/${path}" data-route><span>${title}<small>${hint}</small></span>←</a>`)}</div></div></div>`)
+ ${today||drill?'<div class="reviewTasks">'+today+drill+'</div>':''}
+ <section><h2>محفوظاتي</h2>${reviewLinks([
+  ['أسئلتي المحفوظة','review/saved','',savedIds().length],
+  ['الشروحات المحفوظة','review/ideas','',savedIdeas().length]
+ ])}</section>
+ <section><h2>استعدّ للامتحان</h2>
+ ${reviewLinks([
+  ['ملخّص قبل الامتحان','review/final',summary],
+  ['تدريب قصير','review/quick','أسئلة متنوّعة، شاخصات أو مفترقات'],
+  ['افهم السؤال','compare/questions','كيف بتغيّر «لا يجوز» و«ما عدا» معنى السؤال؟']
+ ])}
+ ${again?btn('الأجزاء اللي علّمتها للمراجعة ('+again+')','revisionIndex(true)','wide flagged'):''}</section>
+ <section><h2>مقارنات</h2>${reviewLinks([
+  ['مصطلحات متشابهة','compare/words','الوقوف والتوقّف، التجاوز والعبور'],
+  ['شاخصات متشابهة','compare/signs','شو الفرق بين الرسمتين؟'],
+  ['السرعات والأرقام','compare/numbers','جداول المسافات والسرعات مع الرسومات'],
+  ['الاستدارة لليسار','turns','4 رسومات بتوضّح من أيّ مسلك لأيّ مسلك']
+ ])}</section>
+ <section><h2>تصفّح حسب الموضوع</h2>${reviewLinks([
+  ['المراجعة بالصور','scenes','رسومات الدروس والمواقف المتحرّكة'],
+  ['المصطلحات','glossary'],
+  ['الشاخصات','signs'],
+  ['مراجعة إضافية','extra','مواقف من المنهاج'],
+  ['المراجع','references','الكتب وامتحانات المدارس']
+ ])}</section>
+ </div></div>`)
  $('reviewQuery').value=q
  reviewSearch(q)
+}
+// Inline onclick resolves "all" to document.all before our question bank.
+function junctionPractice(){
+ start(all.slice(36,42),'رسومات المفترقات')
+}
+function quickPracticeHub(){
+ visit('review/quick','تدريب قصير')
+ const current=st.shortRun
+ show(history.state?.fromExam?3:1,`<div class="focus shortPractice"><h1>تدريب قصير</h1>
+ ${current?`<div class="card"><h2>${current.title}</h2><p>وصلت للسؤال ${current.pos+1} من ${current.items.length}</p>${btn('كمّل التدريب القصير','resume(true)','primary wide')}</div><h2>تدريب جديد</h2>`:''}
+ <p>اختار موضوع لتبدأ. بعد كل سؤال بتشوف الجواب والسبب.</p>
+ <div class="plan reviewLinks">
+ ${btn('5 أسئلة متنوّعة','quick()','unitLine')}
+ ${btn('10 أسئلة عن الشاخصات','testSigns(-1)','unitLine')}
+ ${btn('6 أسئلة عن المفترقات','junctionPractice()','unitLine')}
+ </div></div>`)
 }
 // Try each possible conjunction separately. In «مسافة الوقوف ومسافة الفرملة»
 // the first و belongs to وقوف, while the second joins the two terms.
@@ -3982,7 +4151,7 @@ function reviewSearch(value){
   ${items.length>3&&path?`<a data-route href="#/${path}${querySuffix(value)}">كل النتائج (${items.length}) ←</a>`:''}</div>
   <div class="plan">${map(items.slice(0,3),render)}</div>${!path&&items.length>3?'<details class="moreSearch"><summary>كل النتائج ('+items.length+')</summary>'+map(items.slice(3),render)+'</details>':''}</section>`:''
  out.innerHTML=reviewComparison(q)+section('المصطلحات',terms,'glossary',({row})=>`<button class="unitLine" aria-haspopup="dialog" onclick="openTerm(${termList.indexOf(row)},event)"><span>${row[0]}</span>التعريف ←</button>`)+
-  section('الدروس',lessons,'',({x})=>`<a class="unitLine" href="#/${lessonPath(x.i,x.j)}" data-route><span>${x.q[1]}<small>الدرس ${x.i+1} — الفكرة ${x.j+1}</small></span>←</a>`)+
+  section('الدروس',lessons,'',({x})=>`<a class="unitLine" href="#/${lessonPath(x.i,x.j)}" data-route><span>${x.q[1]}<small>الدرس ${x.i+1} — الشرح ${x.j+1}</small></span>←</a>`)+
   section('الشاخصات',found,'signs',x=>`<button class="unitLine" aria-haspopup="dialog" onclick="signZoom(${x.k})">${img(x.k)}<span>${x.name}</span>←</button>`)
   ||'<p role="status">ما لقينا نتيجة. جرّب كلمة واحدة مثل «وقوف» أو «مفترق».</p>'
 }
@@ -3993,15 +4162,16 @@ st.trials??={}
 let reader=null,activeTest=null
 const junctionTerms=()=>[4,0,5].map(i=>gloss[0][1][i])
 function intro(){
+ const nextLesson=lessonAfterIntro()
  visit('intro','مقدّمة — كيف تقرأ رسمة الطريق؟')
  show(0,`<div class="focus learn">
- <small>قبل الدرس الأول</small><h1>مقدّمة — كيف تقرأ رسمة الطريق؟</h1>
+ ${backButton('الدروس','home()')}<h1>مقدّمة — كيف تقرأ رسمة الطريق؟</h1>
  <p>تخيّل إنّك بتسوق. أول إشي حدّد وين سيارتك على الطريق. ولما توصل لمفترق، شوف مين إله يمرّ بالأوّل.</p>
  <div class="card"><h2>شو الفرق بين الطريق والشارع والمسلك؟</h2>${guide()}
  <div class="difference tryPanel">${tryHeading('سؤال سريع')}<p>الرصيف المخصّص للمشاة جزء من شو؟</p>
  <div class="tabs">${map(words,(w,i)=>btn(w,'checkDiff(this,0,'+i+')'))}</div><div class="feedback" role="status"></div></div></div>
  <h2>وصلت لمفترق، مين بمرّ بالأوّل؟</h2><p>تخيّل إنّك وصلت لمفترق وعندك شاخصة «أعطِ حق الأولوية». إذا في سيارة بتقطع طريقك وإلها الأولوية، بتخلّيها تمرّ قبلك.</p><div class="card">${terms(junctionTerms())}</div>
- <div class="introGo">${btn(st.started?'كمّل دراستك ←':'ابدأ درس الشاخصات ←','beginLessons()','primary wide')}</div></div>`)
+ <div class="introGo">${btn(nextLesson==null?'ارجع للدروس':lessonStep(nextLesson).label+' ←','beginLessons()','primary wide')}</div></div>`)
 }
 // Internal artwork keys do not correspond to the printed sign numbers.
 const signCitations={
@@ -4177,14 +4347,14 @@ function lesson(i,j=0,offset=0){
  if(tracking){ownPlace();save()}
  show(0,`<div class="focus learn readingLesson">
  <div id="ideaNotice" role="status"></div>
- <header class="lessonHead"><small>${chapter(i)}</small><h1>${title}</h1>
- <p>${opening[i+1]||'اقرأ من فوق لتحت. من قائمة «فكرة» بتقدر تنتقل لأي جزء من الدرس.'}</p></header>
- <div class="readBar"><div class="row">${history.state?.backToScore?btn('للنتيجة','history.back()','backPlan'):history.state?.backToCompare?btn('للمقارنة','history.back()','backPlan'):btn('خطّتي','home()','backPlan')}<label class="topicJump"><span id="readCount">فكرة ${j+1} من ${total}</span><select id="ideaJump" aria-label="انتقل إلى فكرة في الدرس">${map(items,(x,k)=>`<option value="${k}">${k+1} — ${x[0]}</option>`)}</select></label>
- ${btn(inProgress?'كمّل الاختبار':'اختبار الدرس ←','beginTest('+i+')','quizJump')}</div>
+ <header class="lessonHead"><small>${lessonLocation(i)}</small><h1>${title}</h1>
+ ${opening[i+1]?'<p>'+opening[i+1]+'</p>':''}</header>
+ <div class="readBar"><div class="row">${history.state?.backToScore?backButton('النتيجة','history.back()','backPlan'):history.state?.backToSearch?backButton('نتائج البحث','history.back()','backPlan'):history.state?.backToCompare?backButton('المقارنة','history.back()','backPlan'):backButton('الدروس','home()','backPlan')}<label class="topicJump"><span>عناوين الدرس <span id="readCount">${j+1} من ${total}</span></span><select id="ideaJump" aria-label="عناوين الدرس">${map(items,(x,k)=>`<option value="${k}">${k+1} — ${x[0]}</option>`)}</select></label>
+ ${btn(inProgress?'كمّل الاختبار':'اختبار الدرس','beginTest('+i+')','quizJump')}</div>
  <div class="readingTrack"><i id="readProgress"></i></div></div>
  ${map(items,(_,index)=>readingCard(i,index))}
  <div class="card startTest"><h2>${inProgress?'كمّل اختبار الدرس':'اختبار الدرس'}</h2>
- <p>${inProgress?'إجاباتك محفوظة. كمّل من آخر سؤال.':total===2?'الاختبار اختياري. جاوب عشان تتأكّد من فهمك.':'جرّب تحلّ لحالك. بعد كل جواب بتشوف التصحيح والسبب.'}</p>
+ <p>${inProgress?'إجاباتك محفوظة. كمّل من آخر سؤال.':total===2?'الاختبار اختياري. بتقدر تسجّل إنّك قرأت الدرس وتكمّل.':'جاوب على كل الأسئلة عشان تخلّص الدرس. بعد كل جواب بتشوف التصحيح والسبب.'}</p>
  ${btn(inProgress?'كمّل اختبار الدرس ←':'ابدأ الاختبار — '+quizCount(numQuestions),'beginTest('+i+')','primary wide')}
  ${total===2?btn('قرأت الدرس، كمّل','finishReading('+i+')','textAction wide'):''}</div></div>`)
  diagramSizes(document.querySelector('.learn'))
@@ -4228,7 +4398,7 @@ function lesson(i,j=0,offset=0){
   }
   barEl.querySelector('.quizJump').classList.toggle('quiet',!inProgress&&idx<total-1)
   $('ideaJump').value=String(idx)
-  $('readCount').textContent='فكرة '+(idx+1)+' من '+total
+  $('readCount').textContent=(idx+1)+' من '+total
   $('readProgress').style.width=((idx+1)/total*100)+'%'
   if(!reading&&history.state?.manualRead){
    st.places??={}
@@ -4358,8 +4528,13 @@ function studyResult(t){
  ${readAgain?btn('ارجع لشرح الدرس ←','lesson('+i+')','primary wide'):''}
  ${readAgain&&!again?'':again?btn('راجع أخطاءك ('+remaining+') ←','retryStudy()',readAgain?'soft wide':'primary wide'):btn(next.label+' ←',next.fn,'primary wide')}
  ${i==='daily'&&!remaining&&due().length?btn('جولة إضافية اختيارية ('+due().length+')','daily(true)','textAction wide'):''}
- ${again?btn('كمّل وراجع بعدين',next.fn,'wide'):btn('ارجع لخطّتي','home()','wide')}</div>`)
+ ${again?btn('كمّل وراجع بعدين',next.fn,'wide'):backButton('الدروس','home()','wide')}</div>`)
 }
+function lessonLocation(i){
+ const [, ,name]=phases.find(([a,b])=>i>=a&&i<b)
+ return name+' — الدرس '+(i+1)+' من '+units.length
+}
+// Keep the numbered chapters in the printed book and its index.
 function chapter(i){
  let c=phases.findIndex(([a,b])=>i>=a&&i<b)
  let [a,b,name]=phases[c]
@@ -4431,13 +4606,13 @@ const confidence=i=>st.confidence?.[i]
 const confidenceLabel=i=>confidence(i)==='again'?'↻ بدها مراجعة':confidence(i)==='good'?'✓ فاهمها منيح':st.revised.includes(i)?'راجعتها':'بدون تقييم'
 const flagged=()=>finalSteps.flatMap((_,i)=>confidence(i)==='again'?[i]:[])
 function revisionIndex(only=false){
- visit(only?'review/final/again':'review/final','قبل الامتحان')
+ visit(only?'review/final/again':'review/final','ملخّص قبل الامتحان')
  const pending=pendingRevision(),again=flagged()
  const next=only?again[0]??-1:pending
- show(1,`<div class="focus"><h1>قبل الامتحان</h1>
- <p>راجع الشاخصات والأرقام والمواقف. اختار «بدها مراجعة» لأي جزء بدّك ترجعله بعدين.</p>
+ show(1,`<div class="focus"><h1>ملخّص قبل الامتحان</h1>
+ <p>اختار «بدها مراجعة» لأي جزء بدّك ترجعله بعدين.</p>
  ${bar(st.revised.length,finalSteps.length)}
- <small>راجعت ${st.revised.length} من ${finalSteps.length} جزء. تقييمك لنفسك ما بغيّر علامة الامتحان أو الجاهزية.</small>
+ <small>راجعت ${st.revised.length} من ${finalSteps.length} جزء.</small>
  <div class="reviewFilter">${btn('الكل ('+finalSteps.length+')','revisionIndex()',only?'soft':'chosen')}${btn('↻ بدها مراجعة ('+again.length+')','revisionIndex(true)',only?'chosen':'soft')}</div>
  ${next>=0?btn((only||!st.revised.length?'ابدأ من «':'كمّل من «')+finalSteps[next][0]+'»','revisionStep('+next+','+only+')','primary wide'):only?'<p>ما في أجزاء معلّمة للمراجعة.</p>'+btn('شوف كل الأجزاء','revisionIndex()','primary wide'):again.length?btn('راجع الأجزاء المعلّمة ('+again.length+')','revisionIndex(true)','primary wide'):btn('جرّب امتحان','practice()','primary wide')}
   ${only?'':'<button class="textAction wide" onclick="document.querySelectorAll(\'.revList .unitLine\')[10].scrollIntoView()">انتقل للاستدارة والأرقام والمواقف</button>'}
@@ -4462,12 +4637,12 @@ function paintRating(i,msg){
 function revisionStep(i,only=false){
  const [name,content]=finalSteps[i],done=st.revised.includes(i)
  visit('review/final/'+(i+1)+(only?'/again':''),name)
- show(1,`<div class="focus"><div class="row"><small>قبل الامتحان — ${i+1} من ${finalSteps.length}</small>${btn(only?'قائمة المراجعة':'كل الأجزاء','revisionIndex('+only+')')}</div>
+ show(1,`<div class="focus"><small>ملخّص قبل الامتحان — ${i+1} من ${finalSteps.length}</small>
  <h1>${name}</h1><button class="rateLink" onclick="document.querySelector('.rateEnd').scrollIntoView({block:'center'})">تقييمي — <span id="ratingState"></span></button>
  ${content()}
- <div class="rateEnd"><b>كيف لقيت هالجزء؟</b>${rateBox(i)}<small class="ratingHint" role="status"></small><small>اضغط زر المتابعة لتسجيل قراءة الجزء.</small>
- ${btn(only?'تابع المراجعة':done?'راجعت هالجزء ✓ — تابع':'راجعت هالجزء، تابع','confirmRevision('+i+','+only+')','primary wide')}
- ${btn('ارجع لقائمة المراجعة','revisionIndex('+only+')','wide')}</div></div>`)
+ <div class="rateEnd"><b>كيف فهمك لهالجزء؟</b>${rateBox(i)}<small class="ratingHint" role="status"></small><small>المتابعة بتسجّل إنك راجعت هالجزء.</small>
+ ${btn(only||done?'تابع المراجعة':'راجعت هالجزء، تابع','confirmRevision('+i+','+only+')','primary wide')}
+ </div></div>`)
  paintRating(i)
 }
 function confirmRevision(i,only=false){
@@ -4520,9 +4695,10 @@ function startAtlas(path,q){
 }
 function dispatch(path,q,h){
  let routes=new Map([
-  ['',home],['review',()=>reviewHub(q)],['scenes',()=>pictureIndex(q)],['review/saved',savedPage],['review/ideas',ideasPage],['review/final',revisionIndex],['review/final/again',()=>revisionIndex(true)],['intro',intro],['glossary',()=>dictionary(!!h.from,q)],['signs/compare',compareSigns],
-  ['exam',practice],['exam/models',modelList],['references',refs],['references/frequency',()=>refs(true)],['turns',turns],
-  ['numbers',digits],['extra',detailsPage],['compare',comparePage],['exam/mistakes',()=>{if(st.wrong.length||st.shortRun?.reviewing){redirect('exam');return practice()}mistakes()}]
+  ['',home],['review',()=>reviewHub(q)],['review/quick',quickPracticeHub],['scenes',()=>pictureIndex(q)],['review/saved',savedPage],['review/ideas',ideasPage],['review/final',revisionIndex],['review/final/again',()=>revisionIndex(true)],['intro',intro],['glossary',()=>dictionary(!!h.from,q)],['signs/compare',compareSigns],
+  ['exam',practice],['exam/models',modelList],['exam/history',examHistory],
+  ['exam/setup/guided',()=>examSetup(true,h.examDraft)],['exam/setup/mock',()=>examSetup(false,h.examDraft)],['references',refs],['references/frequency',()=>refs(true)],['turns',turns],
+  ['numbers',digits],['extra',detailsPage],['compare',comparePage],['exam/mistakes',()=>{if(st.wrong.length||st.shortRun?.reviewing){redirect('review');return reviewHub()}mistakes()}]
  ])
  if(routes.has(path))return routes.get(path)()
  const model=path.match(/^exam\/models\/([1-9]\d?)$/)
@@ -4643,7 +4819,7 @@ document.addEventListener('click',e=>{
  let a=e.target.closest('a[data-route]')
  if(!a||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button!==0)return
  e.preventDefault()
- if(a.closest('.reviewNav')&&history.state?.backToSearch&&a.hash==='#/review'){
+ if(a.closest('.reviewNav')&&(history.state?.backToSearch||history.state?.backToReview)&&a.hash==='#/review'){
   history.back()
   return
  }
@@ -4655,7 +4831,7 @@ document.addEventListener('click',e=>{
  if(a.closest('dialog[data-layer]'))history.replaceState({},'',a.href)
  else {
   history.replaceState({...history.state,y:scrollY},'')
-  history.pushState({backToSearch:!!a.closest('#reviewMatches'),backToScore:!!a.closest('.examResult'),backToCompare:!!a.closest('#compareContent,#reviewMatches')},'',a.href)
+  history.pushState({fromExam:!!a.closest('.examExtras'),backToReview:!!a.closest('#reviewMenu'),backToSearch:!!a.closest('#reviewMatches'),backToScore:!!a.closest('.examResult'),backToCompare:!!a.closest('#compareContent,#reviewMatches')},'',a.href)
  }
  readRoute()
 })
@@ -4663,14 +4839,16 @@ readRoute()
 
 function reviewNavigation(){
  const [path]=parseRoute(location.hash)
- if(!/^(?:glossary|compare|numbers|signs|turns|scenes|extra|references|review\/(?:final|saved|ideas))(?:\/|$)/.test(path))return
+ if(!/^(?:glossary|compare|numbers|signs|turns|scenes|extra|references|review\/(?:final|saved|ideas|quick))(?:\/|$)/.test(path))return
  const words=path==='compare/words'
  const target=words?'#wordList .difference':'#jump0 .compare'
  const what=words?'مقارنة':'جدول'
  const jump=path==='review/ideas'?ideaJumpMenu():words||path==='compare/numbers'||path==='compare'?`<select aria-label="انتقل إلى ${what}" onchange="if(this.value){document.querySelectorAll('${target}')[+this.value-1].scrollIntoView();this.value=''}">
  <option value="">اختار ${what}</option>${map(words?pairOrder.map(id=>groups[id]):clusters,([name],i)=>`<option value="${i+1}">${i+1} — ${name}</option>`)}</select>`:''
+ const fromExam=path==='review/quick'&&history.state?.fromExam
+ const parent=path.match(/^review\/final\/\d+/)?`<a data-route href="#/review/final${path.endsWith('/again')?'/again':''}">${path.endsWith('/again')?'المعلّمة':'كل الأجزاء'}</a>`:''
  $('main').insertAdjacentHTML('afterbegin',`<div class="reviewNav">
- <a data-route href="#/review">رجوع للمراجعة</a>${jump}<button class="up" onclick="window.scrollTo(0,0)" aria-label="أعلى الصفحة">↑</button></div>`)
+ <a data-route href="#/${fromExam?'exam':'review'}" aria-label="${fromExam?'رجوع للامتحانات':'رجوع للمراجعة'}">${backIcon} ${fromExam?'الامتحانات':'المراجعة'}</a>${parent}${jump}<button class="up" onclick="window.scrollTo(0,0)" aria-label="أعلى الصفحة">↑</button></div>`)
 }
 
 </script></html>

@@ -1,0 +1,24 @@
+/* Keep the same reading order on mobile and desktop. */
+.reviewHub #reviewMenu:not([hidden]){
+ display:grid;gap:24px;align-items:start;margin-top:24px
+}
+.reviewHub #reviewMenu section{min-width:0;margin:0}
+.reviewHub #reviewMenu h2{font-size:20px;margin:0 0 10px}
+.reviewHub #reviewMenu .plan{margin:0}
+.reviewHub #reviewMenu .unitLine,.shortPractice .unitLine{
+ display:flex;gap:12px;padding:13px 16px;min-height:56px;line-height:1.55
+}
+.reviewLinks .unitLine::after{
+ content:"";flex:none;width:8px;height:8px;
+ border:solid #306956;border-width:0 0 2px 2px;
+ transform:rotate(45deg);margin-inline-start:auto;margin-inline-end:2px
+}
+.reviewLinks .unitLine small{margin:3px 0 0}
+.reviewCount{color:#085846;background:#e1f3e9;min-width:30px;padding:3px 8px;border-radius:10px;text-align:center;font-size:15px}
+.reviewHub .reviewTasks{display:flex;flex-wrap:wrap;gap:12px;grid-column:1/-1}
+.reviewHub .reviewTasks .wide{margin:0;flex:1 1 250px}
+.reviewHub .flagged{margin:12px 0 0}
+.shortPractice .unitLine{font-size:17px}
+@media(min-width:760px){
+ .reviewHub #reviewMenu:not([hidden]){grid-template-columns:1fr 1fr}
+}

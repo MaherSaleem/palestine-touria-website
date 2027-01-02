@@ -14,15 +14,16 @@ This is a static, client-side Arabic application. The HTML embeds CSS, JavaScrip
 
 | Screen or task | Files | Useful route |
 | --- | --- | --- |
-| Recommendations, lesson progress, review search | `plan.js`, `app.js` | `#/`, `#/review` |
+| Lesson progress, review search and drills | `plan.js`, `app.js`, `courseFlow.css`, `reviewFlow.css` | `#/`, `#/review` |
 | Introduction and reading a lesson | `learn.js`, `draw.js`, `skills.js` | `#/intro`, `#/study/9/1` |
 | Lesson order and data migration | `course.txt`, `course.py`, `course.js` | `#/study/5/1` |
-| Hash navigation, Back and dialogs | `router.js` | `#/glossary?q=وقوف` |
+| Hash navigation, Back and dialogs | `router.js`, `navigation.css` | `#/glossary?q=وقوف` |
 | Sign groups, pictures, corrections | `atlas.js`, `signVectors.js`, `draw.js`, `signReview.js` | `#/signs`, `#/compare/signs` |
 | Comparison questions and diagrams | `draw.js`, `numbersArt.js`, `skills.js` | `#/compare/words`, `#/compare/numbers` |
 | Animated scenes and labels | `driving.js`, `trafficArt.js`, `ruleExamples.js`, `signExamples.js` | `#/scenes`, `#/study/26/3` |
 | Safety, mechanical and glossary figures | `safetyArt.js`, `mechArt.js`, `pictures.js` | `#/study/34/1`, `#/glossary` |
 | Personal lists and self-ratings | `bookmarks.js`, `revision.js` | `#/review/saved`, `#/review/ideas`, `#/review/final` |
+| Exam setup and attempts | `models.js`, `examFlow.css` | `#/exam/setup/mock`, `#/exam/history` |
 | Timers, results, exam grid and model history | `app.js`, `classic.js`, `models.js`, `models.json` | `#/exam`, `#/exam/models/1` |
 | Sources and frequency | `app.js`, `scores.py`, `scores.json`, `topics.json` | `#/references/frequency` |
 

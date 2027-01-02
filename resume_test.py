@@ -16,13 +16,13 @@ with sync_playwright() as pw:
             page.locator(selector).first.click()
         assert page.locator('.hero button').count()==1
         e('exam(false,true);selectAnswer(0);page(1);selectAnswer(1);home()')
-        assert 'ابدأ الدراسة' in page.locator('.studyLink').inner_text()
+        assert 'ابدأ بالمقدّمة' in page.locator('.studyLink').inner_text()
         click('.studyLink')
         page.wait_for_url('**/#/intro')
         e('lesson(9,2);home()')
         page.reload()
-        assert 'كمّل الدراسة' in page.locator('.studyLink').inner_text()
-        assert 'كمّل الاختبار' in page.locator('.go').inner_text()
+        assert 'كمّل الدرس 10' in page.locator('.studyLink').inner_text()
+        assert 'كمّل التدريب' in page.locator('.go').inner_text()
         assert e("""[...document.querySelectorAll('.resumeActions button')].every(b=>{
             const r=b.getBoundingClientRect()
             return r.left>=0 && r.right<=innerWidth && r.height>=44 && r.bottom<=innerHeight
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         assert 'شوف النتيجة' in page.locator('.go').inner_text()
         click('.go')
         e('quick();home()')
-        assert 'كمّل الاختبار القصير' in page.locator('.go').inner_text()
+        assert 'كمّل التدريب القصير' in page.locator('.go').inner_text()
         click('.go')
         assert e('run===st.shortRun')
         assert not errors,errors

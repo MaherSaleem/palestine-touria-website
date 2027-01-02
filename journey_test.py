@@ -54,7 +54,7 @@ with sync_playwright() as pw:
  assert p.evaluate('recommend().id===0')
  click('nav a:nth-child(1)')
  assert p.locator('.here').count()==1
- assert p.locator('[onclick="mistakes()"]').count()==1
+ assert p.evaluate('st.wrong.length>0')
  assert 'بكرا' in p.locator('.progressBox').inner_text()
  p.reload();click('.go');path('study/1/2/quiz')
  for j in range(2,5):
@@ -69,7 +69,7 @@ with sync_playwright() as pw:
  click('.primary');path('study/2/1')
  assert p.evaluate('!st.wrong.length')
  click('nav a:nth-child(1)')
- assert p.locator('details.phase[open]').count()==6
+ assert p.locator('section.phase').count()==6
  assert p.locator('.phase .unitLine:visible').count()==36
  click('button[onclick="lesson(5)"]');path('study/6/1')
  p.evaluate('window.scrollTo(0,document.body.scrollHeight)')
@@ -108,7 +108,7 @@ with sync_playwright() as pw:
  p.reload();assert p.evaluate('run.pos===1 && run.ans[0]!==null')
  p.evaluate("run.ans.fill(0);finish()");path('exam/result')
  p.reload();assert p.evaluate('run.n===10')
- click('nav a:nth-child(4)');path('exam');click('main .primary')
+ click('nav a:nth-child(4)');path('exam');click('#mock');path('exam/setup/mock');click('#random');click('#launch')
  path('exam/session/1')
  for i in range(30):
   click('.option[onclick="selectAnswer(0)"]')
@@ -118,7 +118,7 @@ with sync_playwright() as pw:
   if i<29:click('.strip .primary')
  click('.primary.wide');path('exam/result')
  p.reload();assert p.evaluate('streak()===1 && st.history.length===1')
- p.go_back();path('exam');p.go_forward();path('exam/result')
+ p.go_back();path('exam/setup/mock');p.go_forward();path('exam/result')
  assert p.evaluate('st.history.length===1 && !st.open')
  print('PASS first session, saved progress, corrections, navigation, group quiz and 30-question exam')
  p=new_page(375,'#/signs/63');p.locator('dialog').wait_for()

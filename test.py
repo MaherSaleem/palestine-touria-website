@@ -15,7 +15,7 @@ with sync_playwright() as pw:
  p.locator('.primary').first.click();snap('first3')
  p.locator('.primary').first.click();p.locator('.option').first.click();p.locator('.primary').first.click()
  e('lesson(10,2)');snap('first4')
- e('practice()');p.locator('.primary').first.click();e('selectAnswer(0)');p.reload();e('resume()')
+ e('practice()');p.locator('#mock').click();p.locator('#random').check();p.locator('#launch').click();e('selectAnswer(0)');p.reload();e('resume()')
  print(e('run.ans[0]'))
  e('for(let i=1;i<30;i++){page(i);selectAnswer(i<25?0:1)};finish()');print(e('st.history[0].n'),e('st.wrong.length'))
  e('retry()');print(e('run.items.length'));e('atlas()');print(e('document.images.length'))

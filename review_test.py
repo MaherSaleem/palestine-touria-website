@@ -68,12 +68,27 @@ with sync_playwright() as pw:
    p.locator('.sizeDiagram').first.click()
    assert e("document.querySelector('.magnified').scrollWidth>=540&&document.documentElement.scrollWidth<=360")
   e("exam(false);run.ans.fill(0);finish();exam(30);run.ans.splice(0,4,0,1,0,2);home()")
-  assert e("streak()===1&&$('awayClock')&&$('timerNotice').innerText.includes('للصفر')")
+  assert e("st.history.length===1&&$('awayClock')&&$('timerNotice').innerText.includes('التسليم')")
   e('st.open.end=Date.now()-10;home()')
   p.locator('.go').click()
   assert '26 بدون جواب' in p.locator('main').inner_text()
-  assert e('streak()===0&&st.history[0].n===2&&st.wrong.length===2')
+  assert e('st.history[0].n===2&&st.wrong.length===2')
   print('PASS review, lesson 10, comparisons, dialogs, timed 2/30 + 26 blanks',w)
+  visit('review')
+  p.locator('#reviewMenu a[href="#/review/quick"]').click()
+  assert p.locator('.reviewNav a').get_attribute('href')=='#/review'
+  for i,n in enumerate([5,10,6]):
+   visit('review/quick')
+   p.locator('.shortPractice .unitLine').nth(i).click()
+   assert e("run.guided&&!run.exam&&run.items.length")==n
+  e('selectAnswer(0)')
+  visit('exam')
+  p.locator('.examExtras a[href="#/review/quick"]').click()
+  assert p.locator('.reviewNav a').get_attribute('href')=='#/exam'
+  p.reload()
+  p.locator('.shortPractice .primary').click()
+  assert e('run===st.shortRun&&run.ans[0]===0')
+  print('PASS quick practice from review and exams, all drills and resume',w)
   c.close()
  assert not errors,errors
  b.close()

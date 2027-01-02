@@ -1,0 +1,24 @@
+.examPanel,.examStart .note,.examExtras,.examLog{max-width:680px;margin-inline:auto}
+.examPanel h1{font-size:clamp(1.45rem,4vw,2rem);margin:8px 0 18px}
+.examPanel :is(small,.examChoice small),.examLog small{display:block;line-height:1.65;font-weight:400}
+.examPanel [hidden]{display:none}
+.examChoice{display:block;width:100%;text-align:start;padding:16px 18px;margin-top:12px;background:white;color:#163f37;border:1px solid #9fbbae;border-radius:var(--control-radius)}
+.examChoice small,.examLog small{margin-top:5px;color:#445d54}
+.examChoice:hover,.examLog button:hover,.modelPickerGrid button:hover{background:#edf6ef;border-color:#08644f}
+.examExtras{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin-block:12px}
+.examExtras a{display:flex;align-items:center;gap:7px;min-height:48px;font-size:1rem;font-weight:700;color:#065745;text-decoration:none;padding-inline:4px}
+.examExtras a:hover,.examExtras a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.examLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.examPanel #modelPicker h2{font-size:18px;margin:20px 0 10px}
+.modelPickerGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.modelPickerGrid button{min-width:44px;min-height:46px;padding:6px 0;border:1px solid #a7bfb3;background:white;color:#134139;font-weight:700}
+.modelPickerGrid button[aria-pressed="true"]{color:white;background:#00624e;box-shadow:0 0 0 2px white,0 0 0 4px #00624e}
+#previousModel:not(:empty),#timerHint{margin-block:12px}
+.examPanel #timeBox{flex-wrap:wrap;gap:10px}
+.examPanel #timeBox select{min-height:46px}
+#examSummary:not(:empty){background:#edf6ef;color:#124338;font-weight:700;padding:10px 14px;border-radius:var(--control-radius);margin-block:18px 12px;line-height:1.8;font-size:16px}
+.examPanel #launch:disabled{opacity:1;background:#e3eae6;color:#435850;cursor:not-allowed}
+.examLog{display:grid;gap:10px}
+.examLog .modelReview{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;text-align:start;text-decoration:none;border:1px solid #bdd2c8;border-radius:var(--control-radius)}
+.examLog b{white-space:nowrap}
+@media(max-width:350px){.modelPickerGrid{grid-template-columns:repeat(4,1fr)}}

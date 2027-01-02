@@ -77,7 +77,7 @@ function orderedComparisons(){
  return map(pairOrder,id=>{
   const lesson=comparisonPlace[id].i
   const section=phases.findIndex(([a,b])=>lesson>=a&&lesson<b)
-  const header=last===section?'':`<h2 class="pairChapter">الفصل ${section+1} — ${phases[section][2]}</h2>`
+  const header=last===section?'':`<h2 class="pairChapter">${phases[section][2]}</h2>`
   last=section
   return header+difference(id,false,true)+comparisonLink(id)
  })

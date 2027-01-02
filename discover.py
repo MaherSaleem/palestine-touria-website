@@ -116,6 +116,17 @@ def write_page(path,title,desc,refs,content,script='',kind='LearningResource'):
 <a href="https://maqam.najah.edu/legislation/79/">قانون المرور</a>
 <a href="https://maqam.najah.edu/legislation/784/">اللائحة التنفيذية</a>
 <a href="{root}#/references">كل المراجع</a><a href="{root}Theory.pdf">كتاب الدراسة PDF</a></nav></footer>'''
+    # A short path back to the relevant part of the long illustrated guide.
+    guide_link = f'<a href="{root}guide/">فهرس الدروس والصور</a>'
+    if path.startswith(('lessons/', 'signs/')):
+        if path.startswith('lessons/'):
+            number = int(path.split('/')[1])
+            start, _, topic = next(row for row in compile_course()[1] if row[0] < number <= row[1])
+            anchor, label = f'topic-{start+1}', escape(topic)
+        else:
+            anchor, label = 'signs', 'الشاخصات'
+        guide_link = (f'<span class="guideTrail"><a href="{root}guide/">الفهرس</a>'
+                      f'<span aria-hidden="true">‹</span><a href="{root}guide/#{anchor}">{label}</a></span>')
     (folder/'index.html').write_text(f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -123,7 +134,7 @@ def write_page(path,title,desc,refs,content,script='',kind='LearningResource'):
 <link rel="preload" href="{root}400.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="{root}reader.css"></head>
 <body><header><nav><a href="{root}">{BRAND}</a>
-<a href="{root}guide/">فهرس الدروس والصور</a></nav></header>
+{guide_link}</nav></header>
 <main><h1>{escape(title)}</h1>{content}</main>
 {footer}
 {script}</body></html>''')
@@ -160,7 +171,7 @@ def guides(data):
 <li><a href="../lessons/23/">شو الفرق بين الوقوف والتوقّف؟</a></li>
 <li><a href="../lessons/26/#idea-3">لو وقفت على منحدر، لوين بتلفّ العجلات؟</a></li>
 <li><a href="../practice/">أسئلة ونماذج امتحان التؤوريا الفلسطيني</a></li></ul>'''
-    index += '<h2>إشارات المرور الفلسطينية ومعانيها</h2><p>شوف وين رأس المثلّث. قارن بين <a href="../signs/triangles/">مثلّثات التحذير</a> ورأسها لفوق، و<a href="../lessons/6/#idea-2">شاخصة «أعطِ حق الأولوية»</a> ورأسها لتحت.</p><div class="groups">'
+    index += '<h2 id="signs">إشارات المرور الفلسطينية ومعانيها</h2><p>شوف وين رأس المثلّث. قارن بين <a href="../signs/triangles/">مثلّثات التحذير</a> ورأسها لفوق، و<a href="../lessons/6/#idea-2">شاخصة «أعطِ حق الأولوية»</a> ورأسها لتحت.</p><div class="groups">'
     for group in data['shapes']:
         slug = group['slug']
         title = 'شاخصات المرور في فلسطين — '+group['name']
@@ -178,7 +189,7 @@ def guides(data):
         write_page('signs/'+slug+'/',title,rows[0].replace('=',' — '),refs,content)
     index += '</div>'
     for start,end,chapter in compile_course()[1]:
-        index += f'<h2>{chapter}</h2><ol start="{start+1}">'
+        index += f'<h2 id="topic-{start+1}">{chapter}</h2><ol start="{start+1}">'
         for i in range(start,end):
             index += f'<li><a href="../lessons/{i+1}/">{escape(lessons[i]["title"])}</a></li>'
         index += '</ol>'
@@ -188,14 +199,14 @@ def guides(data):
     write_page('guide/','دروس التؤوريا بالصور والشاخصات','فهرس 36 درس لتعليم السياقة في فلسطين. اختار موضوع، شوف الشاخصات حسب شكلها، وتابع حركة المركبات خطوة خطوة.',
                ['sign-'+str(g['pic']) for g in data['shapes']],index,kind='CollectionPage')
     practice = '''<p>التؤوريا هي امتحان السياقة النظري. هون بتقدر تتدرّب مجانًا على أسئلة فئة الخصوصي في فلسطين. الأسئلة مش نسخة رسمية من امتحان الوزارة.</p>
-<h2>أتمرّن ولا أجرّب حالي؟</h2>
-<p>إذا لسه بتتعلّم، اختار التصحيح الفوري عشان تشوف شرح الجواب بعد ما تختار.
-بالمحاكاة، بتجاوب على 30 سؤال وبتشوف النتيجة بعد التسليم. راجع الأسئلة اللي تركتها كمان.</p>
+<h2>تدريب ولا امتحان تجريبي؟</h2>
+<p>بالتدريب بتشوف الجواب وشرحه بعد كل سؤال، وما بتقدر تغيّر إجابتك.
+بالامتحان التجريبي بتقدر تغيّر إجاباتك على الـ30 سؤال وبتشوف النتيجة بعد التسليم.</p>
 <a class="action" href="../#/exam">افتح الامتحانات ←</a>
 <h2>كيف أعيد نفس النموذج؟</h2>
-<p>اختار رقم من بين 20 نموذج ثابت. سجّل الرقم عشان تقدر ترجع لنفس الأسئلة.
-ولو بدّك تشكيلة جديدة، جرّب امتحان عشوائي.</p>
-<a href="../#/exam/models">اختار نموذج من القائمة</a>
+<p>بعد ما تختار طريقة الحل، اضغط «بدي أختار نموذج» واختار رقمه من 1 إلى 20. نفس الرقم برجعك لنفس الأسئلة.
+ولو بدّك تشكيلة مختلفة، اختار «اختارلي أسئلة عشوائية».</p>
+<a href="../#/exam/models">تدرّب على نموذج ثابت</a>
 <h2>جرّب هالموقف قبل الامتحان</h2>
 <p>إنت سائق الخضراء. وين الزرقاء بالنسبة إلك؟ حدّد اليمين من مقعد السائق، وبعدين شوف الحركة بالدرس.</p>'''
     practice += picture('idea-30-1', '../')
@@ -235,7 +246,7 @@ def guides(data):
                 target, idea, label = RELATED_IDEAS[number, j]
                 assert 1 <= idea <= len(lessons[target-1]['cards'])
                 html += f'<p><a href="../{target}/#idea-{idea}">{escape(label)}</a></p>'
-            body += f'<article id="idea-{j}"><h2>{escape(card["name"])}</h2>{html}<a href="../../#/study/{number}/{j}">ادرس هالفكرة في التطبيق ←</a></article>'
+            body += f'<article id="idea-{j}"><h2>{escape(card["name"])}</h2>{html}<a href="../../#/study/{number}/{j}">افتح هالشرح في الدرس ←</a></article>'
         if number < len(lessons):
             body += f'<a class="action" href="../{number+1}/">الدرس التالي — {escape(lessons[number]["title"])} ←</a>'
         script = ''
@@ -278,12 +289,12 @@ def publish(data):
 <li>شو بتعني <a href="signs/triangles/">الرموز جوّا مثلّثات التحذير</a>؟</li>
 <li>كيف بتوجّه العجلات عند <a href="lessons/26/#idea-3">الوقوف على منحدر</a>؟</li>
 </ul><a href="Theory.pdf">كتاب الدراسة PDF</a>'''
-    # JS replaces the initial panel. These links remain on every app route.
+    # JS replaces the initial panel. Keep resource links on the home and review hubs.
     destinations = [('guide/', 'فهرس الدروس والشاخصات بالصور ←'),
                     ('practice/', 'نماذج الامتحان ←'), ('about/', 'عن المشروع')]
     links = ' '.join(f'<a style="display:inline-block;padding:12px;font-weight:700" href="{url}">{label}</a>'
                      for url,label in destinations)
-    footer = f'<footer style="text-align:center;padding:20px 12px 100px">{links}</footer>'
+    footer = f'<footer class="siteLinks" style="text-align:center;padding:20px 12px 100px">{links}</footer>'
     html = html.replace('</title>','</title>'+meta,1).replace('<main id="main"></main>',
         '<main id="main">'+intro+'</main>'+footer)
     (OUT/'index.html').write_text(html)

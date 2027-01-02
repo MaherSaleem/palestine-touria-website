@@ -14,6 +14,8 @@ with sync_playwright() as pw:
     def click(selector):
         page.locator(selector).first.click()
 
+    click('#mock')
+    click('#random')
     page.locator('#limit').select_option('30')
     assert page.locator('#timerHint').is_visible()
     click('#launch')
@@ -39,7 +41,7 @@ with sync_playwright() as pw:
         dialog.dismiss()
     page.once('dialog', dismiss)
     click('.earlySubmit')
-    assert '28' in prompts[0] and 'صفر' in prompts[0] and 'جاهزية' in prompts[0]
+    assert '28' in prompts[0] and 'صفر' in prompts[0] and 'جاهزية' not in prompts[0]
     assert e('st.history.length===0 && run.ans[0]===1 && run.ans[1]===0')
     page.once('dialog', lambda dialog: dialog.accept())
     click('.earlySubmit')

@@ -53,13 +53,13 @@ const confidence=i=>st.confidence?.[i]
 const confidenceLabel=i=>confidence(i)==='again'?'↻ بدها مراجعة':confidence(i)==='good'?'✓ فاهمها منيح':st.revised.includes(i)?'راجعتها':'بدون تقييم'
 const flagged=()=>finalSteps.flatMap((_,i)=>confidence(i)==='again'?[i]:[])
 function revisionIndex(only=false){
- visit(only?'review/final/again':'review/final','قبل الامتحان')
+ visit(only?'review/final/again':'review/final','ملخّص قبل الامتحان')
  const pending=pendingRevision(),again=flagged()
  const next=only?again[0]??-1:pending
- show(1,`<div class="focus"><h1>قبل الامتحان</h1>
- <p>راجع الشاخصات والأرقام والمواقف. اختار «بدها مراجعة» لأي جزء بدّك ترجعله بعدين.</p>
+ show(1,`<div class="focus"><h1>ملخّص قبل الامتحان</h1>
+ <p>اختار «بدها مراجعة» لأي جزء بدّك ترجعله بعدين.</p>
  ${bar(st.revised.length,finalSteps.length)}
- <small>راجعت ${st.revised.length} من ${finalSteps.length} جزء. تقييمك لنفسك ما بغيّر علامة الامتحان أو الجاهزية.</small>
+ <small>راجعت ${st.revised.length} من ${finalSteps.length} جزء.</small>
  <div class="reviewFilter">${btn('الكل ('+finalSteps.length+')','revisionIndex()',only?'soft':'chosen')}${btn('↻ بدها مراجعة ('+again.length+')','revisionIndex(true)',only?'chosen':'soft')}</div>
  ${next>=0?btn((only||!st.revised.length?'ابدأ من «':'كمّل من «')+finalSteps[next][0]+'»','revisionStep('+next+','+only+')','primary wide'):only?'<p>ما في أجزاء معلّمة للمراجعة.</p>'+btn('شوف كل الأجزاء','revisionIndex()','primary wide'):again.length?btn('راجع الأجزاء المعلّمة ('+again.length+')','revisionIndex(true)','primary wide'):btn('جرّب امتحان','practice()','primary wide')}
   ${only?'':'<button class="textAction wide" onclick="document.querySelectorAll(\'.revList .unitLine\')[10].scrollIntoView()">انتقل للاستدارة والأرقام والمواقف</button>'}
@@ -84,12 +84,12 @@ function paintRating(i,msg){
 function revisionStep(i,only=false){
  const [name,content]=finalSteps[i],done=st.revised.includes(i)
  visit('review/final/'+(i+1)+(only?'/again':''),name)
- show(1,`<div class="focus"><div class="row"><small>قبل الامتحان — ${i+1} من ${finalSteps.length}</small>${btn(only?'قائمة المراجعة':'كل الأجزاء','revisionIndex('+only+')')}</div>
+ show(1,`<div class="focus"><small>ملخّص قبل الامتحان — ${i+1} من ${finalSteps.length}</small>
  <h1>${name}</h1><button class="rateLink" onclick="document.querySelector('.rateEnd').scrollIntoView({block:'center'})">تقييمي — <span id="ratingState"></span></button>
  ${content()}
- <div class="rateEnd"><b>كيف لقيت هالجزء؟</b>${rateBox(i)}<small class="ratingHint" role="status"></small><small>اضغط زر المتابعة لتسجيل قراءة الجزء.</small>
- ${btn(only?'تابع المراجعة':done?'راجعت هالجزء ✓ — تابع':'راجعت هالجزء، تابع','confirmRevision('+i+','+only+')','primary wide')}
- ${btn('ارجع لقائمة المراجعة','revisionIndex('+only+')','wide')}</div></div>`)
+ <div class="rateEnd"><b>كيف فهمك لهالجزء؟</b>${rateBox(i)}<small class="ratingHint" role="status"></small><small>المتابعة بتسجّل إنك راجعت هالجزء.</small>
+ ${btn(only||done?'تابع المراجعة':'راجعت هالجزء، تابع','confirmRevision('+i+','+only+')','primary wide')}
+ </div></div>`)
  paintRating(i)
 }
 function confirmRevision(i,only=false){
